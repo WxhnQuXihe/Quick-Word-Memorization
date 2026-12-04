@@ -11,6 +11,8 @@ public interface IStudyService {
 
     WordVo markKnown(Long userId, Long groupId, Long wordId);
 
+    WordVo passWord(Long userId, Long groupId, Long wordId);
+
     boolean toggleFavorite(Long userId, Long groupId, Long wordId);
 
     PageResult favorites(Long userId, long pageNo, long pageSize);

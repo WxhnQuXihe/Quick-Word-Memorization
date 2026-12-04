@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.shorthand.domain.Sense;
 import com.shorthand.domain.StudyGroup;
+import com.shorthand.domain.StudyGroupPass;
 import com.shorthand.domain.StudyGroupWord;
 import com.shorthand.domain.UserWord;
 import com.shorthand.domain.UserWordbook;
@@ -16,6 +17,7 @@ import com.shorthand.domain.WordbookWord;
 import com.shorthand.domain.vo.WordVo;
 import com.shorthand.mapper.SenseMapper;
 import com.shorthand.mapper.StudyGroupMapper;
+import com.shorthand.mapper.StudyGroupPassMapper;
 import com.shorthand.mapper.StudyGroupWordMapper;
 import com.shorthand.mapper.UserWordMapper;
 import com.shorthand.mapper.UserWordbookMapper;
@@ -75,6 +77,8 @@ class StudyServiceImplTest {
     @Mock
     private StudyGroupWordMapper studyGroupWordMapper;
     @Mock
+    private StudyGroupPassMapper studyGroupPassMapper;
+    @Mock
     private UserWordMapper userWordMapper;
     @Mock
     private StudyLockManager studyLockManager;
@@ -91,6 +95,7 @@ class StudyServiceImplTest {
         lenient().when(transactionTemplate.execute(any())).thenAnswer(invocation ->
                 ((TransactionCallback<?>) invocation.getArgument(0)).doInTransaction(null));
         lenient().when(senseMapper.selectList(any())).thenReturn(List.of());
+        lenient().doReturn(List.of()).when(studyGroupPassMapper).selectObjs(any());
     }
 
     @BeforeAll
@@ -98,6 +103,7 @@ class StudyServiceImplTest {
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
         TableInfoHelper.initTableInfo(assistant, StudyGroup.class);
         TableInfoHelper.initTableInfo(assistant, StudyGroupWord.class);
+        TableInfoHelper.initTableInfo(assistant, StudyGroupPass.class);
         TableInfoHelper.initTableInfo(assistant, UserWord.class);
         TableInfoHelper.initTableInfo(assistant, UserWordbook.class);
         TableInfoHelper.initTableInfo(assistant, Word.class);
@@ -172,6 +178,57 @@ class StudyServiceImplTest {
         assertThat(captor.getValue().getWordId()).isNull();
         assertThat(captor.getValue().getStatus()).isEqualTo(2);
         verifyNoInteractions(wordMapper, wordAudioMapper);
+    }
+
+    @Test
+    void passWord_doesNotMarkKnownAndKeepsWordOutOfCurrentRound() {
+        long userId = 7L;
+        long groupId = 100L;
+        long wordbookId = 1L;
+        long wordId = 1L;
+
+        StudyGroupWord groupWord = new StudyGroupWord();
+        groupWord.setId(1000L);
+        groupWord.setGroupId(groupId);
+        groupWord.setWordId(wordId);
+        groupWord.setPosition(1);
+        groupWord.setStatus(1);
+
+        StudyGroup group = new StudyGroup();
+        group.setId(groupId);
+        group.setUserId(userId);
+        group.setWordbookId(wordbookId);
+        group.setRoundNo(1);
+        group.setGroupNo(1);
+        group.setStatus(0);
+
+        when(studyGroupMapper.selectById(groupId)).thenReturn(group);
+        when(studyGroupWordMapper.selectList(any())).thenReturn(List.of(groupWord));
+        when(studyGroupMapper.selectList(any())).thenReturn(List.of(group));
+        doReturn(List.of(1L)).when(wordbookWordMapper).selectObjs(any());
+        doReturn(List.of()).when(userWordMapper).selectObjs(any());
+        doReturn(List.of(1L)).when(studyGroupWordMapper).selectObjs(any());
+        doReturn(List.of(1L)).when(studyGroupPassMapper).selectObjs(any());
+        when(studyGroupPassMapper.insert(any(StudyGroupPass.class))).thenReturn(1);
+        when(studyGroupWordMapper.updateById(any(StudyGroupWord.class))).thenReturn(1);
+
+        WordVo result = studyService.passWord(userId, groupId, wordId);
+
+        assertThat(result).isNull();
+        ArgumentCaptor<StudyGroupPass> passCaptor = ArgumentCaptor.forClass(StudyGroupPass.class);
+        verify(studyGroupPassMapper).insert(passCaptor.capture());
+        assertThat(passCaptor.getValue().getUserId()).isEqualTo(userId);
+        assertThat(passCaptor.getValue().getWordbookId()).isEqualTo(wordbookId);
+        assertThat(passCaptor.getValue().getRoundNo()).isEqualTo(1);
+        assertThat(passCaptor.getValue().getGroupId()).isEqualTo(groupId);
+        assertThat(passCaptor.getValue().getWordId()).isEqualTo(wordId);
+
+        ArgumentCaptor<StudyGroupWord> slotCaptor = ArgumentCaptor.forClass(StudyGroupWord.class);
+        verify(studyGroupWordMapper).updateById(slotCaptor.capture());
+        assertThat(slotCaptor.getValue().getWordId()).isNull();
+        assertThat(slotCaptor.getValue().getStatus()).isEqualTo(2);
+        verify(userWordMapper, times(0)).insert(any(UserWord.class));
+        verify(userWordMapper, times(0)).updateById(any(UserWord.class));
     }
 
     @Test

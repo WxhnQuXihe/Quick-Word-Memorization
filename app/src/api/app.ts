@@ -28,6 +28,10 @@ export function markKnown(groupId: number, wordId: number): Promise<any> {
   return http.post(`/study/group/${groupId}/known/${wordId}`)
 }
 
+export function passWord(groupId: number, wordId: number): Promise<any> {
+  return http.post(`/study/group/${groupId}/pass/${wordId}`)
+}
+
 export function toggleFavorite(groupId: number, wordId: number): Promise<boolean> {
   return http.post(`/study/group/${groupId}/favorite/${wordId}`)
 }

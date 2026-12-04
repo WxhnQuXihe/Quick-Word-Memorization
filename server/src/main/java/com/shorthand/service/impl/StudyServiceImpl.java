@@ -6,6 +6,7 @@ import com.shorthand.common.BizException;
 import com.shorthand.common.PageResult;
 import com.shorthand.domain.Sense;
 import com.shorthand.domain.StudyGroup;
+import com.shorthand.domain.StudyGroupPass;
 import com.shorthand.domain.StudyGroupWord;
 import com.shorthand.domain.UserWord;
 import com.shorthand.domain.UserWordbook;
@@ -19,6 +20,7 @@ import com.shorthand.domain.vo.SenseVo;
 import com.shorthand.domain.vo.WordVo;
 import com.shorthand.mapper.SenseMapper;
 import com.shorthand.mapper.StudyGroupMapper;
+import com.shorthand.mapper.StudyGroupPassMapper;
 import com.shorthand.mapper.StudyGroupWordMapper;
 import com.shorthand.mapper.UserWordMapper;
 import com.shorthand.mapper.UserWordbookMapper;
@@ -40,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -67,6 +70,7 @@ public class StudyServiceImpl implements IStudyService {
     private final WordAudioMapper wordAudioMapper;
     private final StudyGroupMapper studyGroupMapper;
     private final StudyGroupWordMapper studyGroupWordMapper;
+    private final StudyGroupPassMapper studyGroupPassMapper;
     private final UserWordMapper userWordMapper;
     private final StudyLockManager studyLockManager;
     private final TransactionTemplate transactionTemplate;
@@ -107,13 +111,16 @@ public class StudyServiceImpl implements IStudyService {
                 () -> transactionTemplate.execute(status -> doMarkKnown(userId, groupId, wordId)));
     }
 
+    @Override
+    public WordVo passWord(Long userId, Long groupId, Long wordId) {
+        StudyGroup snapshot = requireGroup(userId, groupId);
+        return studyLockManager.withLock(userId, snapshot.getWordbookId(),
+                () -> transactionTemplate.execute(status -> doPass(userId, groupId, wordId)));
+    }
+
     private WordVo doMarkKnown(Long userId, Long groupId, Long wordId) {
         StudyGroup group = requireGroup(userId, groupId);
-        StudyGroupWord groupWord = studyGroupWordMapper.selectList(Wrappers.<StudyGroupWord>lambdaQuery()
-                        .eq(StudyGroupWord::getGroupId, groupId)
-                        .eq(StudyGroupWord::getWordId, wordId)
-                        .eq(StudyGroupWord::getStatus, 1))
-                .stream().findFirst().orElse(null);
+        StudyGroupWord groupWord = activeGroupWord(groupId, wordId);
         if (groupWord == null) {
             throw new BizException("这个词不在当前组里");
         }
@@ -135,6 +142,43 @@ public class StudyServiceImpl implements IStudyService {
             userWordMapper.updateById(state);
         }
 
+        return replaceGroupWord(userId, group, groupWord);
+    }
+
+    private WordVo doPass(Long userId, Long groupId, Long wordId) {
+        StudyGroup group = requireGroup(userId, groupId);
+        StudyGroupWord groupWord = activeGroupWord(groupId, wordId);
+        if (groupWord == null) {
+            throw new BizException("这个词不在当前组里");
+        }
+
+        StudyGroupPass pass = new StudyGroupPass();
+        pass.setUserId(userId);
+        pass.setWordbookId(group.getWordbookId());
+        pass.setRoundNo(group.getRoundNo());
+        pass.setGroupId(groupId);
+        pass.setWordId(wordId);
+        try {
+            studyGroupPassMapper.insert(pass);
+        } catch (DuplicateKeyException ignored) {
+            // 重试或重复请求时，保留已有的本轮先过记录即可。
+        }
+
+        return replaceGroupWord(userId, group, groupWord);
+    }
+
+    private StudyGroupWord activeGroupWord(Long groupId, Long wordId) {
+        return studyGroupWordMapper.selectList(Wrappers.<StudyGroupWord>lambdaQuery()
+                        .eq(StudyGroupWord::getGroupId, groupId)
+                        .eq(StudyGroupWord::getWordId, wordId)
+                        .eq(StudyGroupWord::getStatus, 1))
+                .stream().findFirst().orElse(null);
+    }
+
+    /**
+     * 标熟和先过共用同一套换词流程；唯一区别是调用方是否写入全局熟词状态。
+     */
+    private WordVo replaceGroupWord(Long userId, StudyGroup group, StudyGroupWord groupWord) {
         // 组内 word_id 唯一约束可能在多实例并发时冲突；冲突后重新取候选并重试。
         for (int attempt = 0; attempt < 3; attempt++) {
             List<Long> candidates = candidates(userId, group.getWordbookId(), group.getRoundNo());
@@ -247,6 +291,7 @@ public class StudyServiceImpl implements IStudyService {
     }
 
     private GroupVo ensureGroup(UserWordbook userBook) {
+        cleanupPasses(userBook.getUserId(), userBook.getWordbookId(), userBook.getCurrentRoundNo());
         StudyGroup active = findActiveGroup(userBook);
         if (active != null) {
             return toGroupVo(active);
@@ -256,6 +301,7 @@ public class StudyServiceImpl implements IStudyService {
             userBook.setCurrentRoundNo(userBook.getCurrentRoundNo() + 1);
             userBook.setLastStudyTime(LocalDateTime.now());
             userWordbookMapper.updateById(userBook);
+            cleanupPasses(userBook.getUserId(), userBook.getWordbookId(), userBook.getCurrentRoundNo());
             candidates = candidates(userBook);
         }
         if (candidates.isEmpty()) {
@@ -326,17 +372,35 @@ public class StudyServiceImpl implements IStudyService {
     }
 
     private Set<Long> usedIds(Long userId, Long wordbookId, Integer roundNo) {
+        Set<Long> used = new HashSet<>();
         List<StudyGroup> groups = studyGroupMapper.selectList(Wrappers.<StudyGroup>lambdaQuery()
                 .eq(StudyGroup::getUserId, userId)
                 .eq(StudyGroup::getWordbookId, wordbookId)
                 .eq(StudyGroup::getRoundNo, roundNo));
-        if (groups.isEmpty()) return Set.of();
-        List<Long> groupIds = groups.stream().map(StudyGroup::getId).toList();
-        return studyGroupWordMapper.selectObjs(Wrappers.<StudyGroupWord>lambdaQuery()
-                        .select(StudyGroupWord::getWordId)
-                        .in(StudyGroupWord::getGroupId, groupIds))
+        if (!groups.isEmpty()) {
+            List<Long> groupIds = groups.stream().map(StudyGroup::getId).toList();
+            used.addAll(studyGroupWordMapper.selectObjs(Wrappers.<StudyGroupWord>lambdaQuery()
+                            .select(StudyGroupWord::getWordId)
+                            .in(StudyGroupWord::getGroupId, groupIds))
+                    .stream().filter(Objects::nonNull).map(v -> ((Number) v).longValue())
+                    .collect(Collectors.toSet()));
+        }
+        // 先过记录已经从 study_group_word 中移除，必须单独计入本轮已用词。
+        used.addAll(studyGroupPassMapper.selectObjs(Wrappers.<StudyGroupPass>lambdaQuery()
+                        .select(StudyGroupPass::getWordId)
+                        .eq(StudyGroupPass::getUserId, userId)
+                        .eq(StudyGroupPass::getWordbookId, wordbookId)
+                        .eq(StudyGroupPass::getRoundNo, roundNo))
                 .stream().filter(Objects::nonNull).map(v -> ((Number) v).longValue())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toSet()));
+        return used;
+    }
+
+    private void cleanupPasses(Long userId, Long wordbookId, Integer currentRoundNo) {
+        studyGroupPassMapper.delete(Wrappers.<StudyGroupPass>lambdaQuery()
+                .eq(StudyGroupPass::getUserId, userId)
+                .eq(StudyGroupPass::getWordbookId, wordbookId)
+                .lt(StudyGroupPass::getRoundNo, currentRoundNo));
     }
 
     private StudyGroup findActiveGroup(UserWordbook userBook) {

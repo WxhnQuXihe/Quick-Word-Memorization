@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { currentGroup, markKnown, nextGroup, toggleFavorite } from '../api/app'
+import { currentGroup, markKnown, nextGroup, passWord, toggleFavorite } from '../api/app'
 import { resolveAssetUrl } from '../api/http'
 import PhoneticText from '../components/PhoneticText.vue'
 
@@ -83,17 +83,32 @@ async function load() {
 async function mark(card: any, index: number) {
   const res = await markKnown(group.value.groupId, card.id)
   if (res) {
-    const fresh = decorate(res)
-    fresh.flash = true
-    cards.value[index] = fresh
-    setTimeout(() => {
-      if (cards.value[index]) cards.value[index].flash = false
-    }, 550)
+    replaceCard(index, res)
     showToast('已标熟，换了一个新词')
   } else {
     cards.value.splice(index, 1)
     showToast('本书已全部标熟')
   }
+}
+
+async function pass(card: any, index: number) {
+  const res = await passWord(group.value.groupId, card.id)
+  if (res) {
+    replaceCard(index, res)
+    showToast('已先过，本轮不再出现，下一轮还会见到')
+  } else {
+    cards.value.splice(index, 1)
+    showToast('本轮没有可换的词')
+  }
+}
+
+function replaceCard(index: number, word: any) {
+  const fresh = decorate(word)
+  fresh.flash = true
+  cards.value[index] = fresh
+  setTimeout(() => {
+    if (cards.value[index]) cards.value[index].flash = false
+  }, 550)
 }
 
 async function fav(card: any) {
@@ -159,6 +174,7 @@ onMounted(load)
           <span class="index">{{ String(index + 1).padStart(2, '0') }}</span>
           <div class="actions">
             <button @click.stop="mark(card, index)">✓ <span>标熟</span></button>
+            <button @click.stop="pass(card, index)">→ <span>先过</span></button>
             <button :class="{ on: card.favorite }" @click.stop="fav(card)">☆ <span>{{ card.favorite ? '已收藏' : '收藏' }}</span></button>
           </div>
         </div>

@@ -5,7 +5,7 @@
 不开放注册，不设每日目标，不排复习队列 —— 只做一件事：把一本词书按轮次刷完。
 
 > 项目名 `Shorthand`，App 显示名「神也背单词」。仓库为 monorepo，用户端、管理后台、服务端共用一套 REST API。
-> 当前版本：**v0.5.5**（Android 签名包；学习页、熟词本和收藏夹的音标同时标注英音/美音；学习页支持「全部释义」底部弹层；后端五本词书与 6,766 条单词音频已于 2026-11-27 就绪）。
+> 当前版本：**v0.5.6**（Android 签名包；学习页新增「先过」，本轮跳过并换词、下一轮仍会出现；音标同时标注英音/美音；学习页支持「全部释义」底部弹层；后端五本词书与 6,766 条单词音频已于 2026-11-27 就绪）。
 > 本文按当前代码写成，不是方案文档的转述；两者冲突时以代码为准。
 
 ## 目录
@@ -41,7 +41,7 @@
 
 | 端 | 已实现 |
 |---|---|
-| 用户端（App / 移动端 Web） | 登录；词书选择与进度（难度 1–10）；10 词一组背单词；标熟即时换词；收藏；收藏夹（可再背、20 条/页、释义点击展开）；熟词本（只读、20 条/页、可移出、释义点击展开）；主页概览与连续学习天数；公告；意见反馈与回复查看；单词朗读；版本更新提示 |
+| 用户端（App / 移动端 Web） | 登录；词书选择与进度（难度 1–10）；10 词一组背单词；标熟即时换词；先过（本轮跳过、下一轮仍见）；收藏；收藏夹（可再背、20 条/页、释义点击展开）；熟词本（只读、20 条/页、可移出、释义点击展开）；主页概览与连续学习天数；公告；意见反馈与回复查看；单词朗读；版本更新提示 |
 | 管理后台 | 总览看板（KPI、词书表、近 14 天活跃度、最近用户、最近导入、JVM 与运行时长）；词书增删改、上下架与 Excel 导出；词条增删改查、试听与替换单词音频；Excel 批量导入与导入记录；用户建号、重置密码、删除（级联清理学习记录）；反馈查看与回复；公告发布 |
 | 明确不做 | 注册、支付、社区、实时 TTS / 跟读评分、遗忘曲线、每日目标、复习队列、多管理员、多租户、iOS 维护（工程保留） |
 
@@ -71,12 +71,12 @@
 │     ├─ config/            MybatisPlusConfig / WebConfig / AuthInterceptor / TokenStore
 │     ├─ controller/        用户端接口 + admin/ 子包（管理端接口）
 │     ├─ domain/            实体 + bo/（入参）+ vo/（出参）
-│     ├─ mapper/            16 个 Mapper，全部 extends BaseMapper<T>
+│     ├─ mapper/            17 个 Mapper，全部 extends BaseMapper<T>
 │     ├─ service/ impl/     业务实现（StudyServiceImpl 承载核心学习模型）
 │     └─ listener/          WordImportListener（EasyExcel 读表）
 ├─ app/                     Vue 3 用户端（Capacitor 壳 + android/ ios/ 原生工程）
 ├─ admin/                   Vue 3 管理后台（base 为 /admin/）
-├─ db/schema.sql            首次建库脚本（16 张表，执行一次即弃）
+├─ db/schema.sql            首次建库脚本（17 张表，执行一次即弃）
 ├─ tools/                   词书转换、Kokoro 音频生成、音标校对、冒烟测试、版本发布脚本
 ├─ assets/                  App 图标与启动页
 ├─ .github/workflows/       deploy.yml / release.yml / android.yml
@@ -126,7 +126,7 @@
 | **组 group** | 一轮中的一批词，默认 10 个，最后一组可能不足 10 个 |
 | **位置 position** | 一组内 1..10 的槽位。标熟时是**替换槽位上的词**，不是删除槽位 |
 
-每组落两张表：`study_group`（组头：轮次、组号、状态、完成时间）与 `study_group_word`（槽位：position → word_id + status）。
+每组落两张表：`study_group`（组头：轮次、组号、状态、完成时间）与 `study_group_word`（槽位：position → word_id + status）。「先过」的词只在本轮记入 `study_group_pass`，进入下一轮时清理。
 
 ### 6.2 取当前组
 
@@ -137,7 +137,7 @@
 3. 候选为空 → `current_round_no + 1`，用新一轮的条件重新取；仍为空 → 返回 `finished: true`，全书已熟。
 4. 候选池 `Collections.shuffle` 打乱后取前 `min(10, size)` 个，写入组与槽位，并给这些词 `seen_count + 1`。
 
-> 「本轮已出现过的词」由该轮所有组的 word_id 聚合而来，因此**一轮之内不会重复出词**；换轮才重新回到池子。
+> 「本轮已出现过的词」由该轮所有 `study_group_word` 与该轮 `study_group_pass` 的 word_id 合并而来，因此**一轮之内不会重复出词**；换轮才重新回到池子。
 
 ### 6.3 下一组
 
@@ -152,11 +152,11 @@
 
 1. 校验该词确实在当前组的有效槽位上，否则报错。
 2. `user_word.is_known = 1`，记 `known_time`。
-3. 候选池 = **本书全部词 − 已标熟 − 当前组**（不排除本轮其他组，所以可能抽到本轮前几组背过的词，等同于复习）。
+3. 候选池 = **本书全部词 − 已标熟 − 本轮已出现过的词**（含当前组和本轮先过记录），不会抽到本轮前几组背过的词。
 4. 有候选 → 随机取 1 个，替换该 position 上的 `word_id`，`seen_count + 1`，把新词回给前端；前端只换这一张卡，不刷新整组。
 5. 无候选 → 该 position 置 `status = 2`、`word_id = NULL`，接口返回 `null`，前端提示「本书已全部标熟」。
 
-收藏只打标记，**不触发替换**。
+「先过」走同一套换词流程，但只写 `study_group_pass`，不写 `user_word.is_known`，因此下一轮仍会出现；收藏只打标记，**不触发替换**。
 
 ### 6.5 进度口径
 
@@ -166,7 +166,7 @@
 
 ## 7. 数据模型
 
-`db/schema.sql` 共 16 张表，默认 `utf8mb4_unicode_ci`；`word.headword_key` 单独使用 `utf8mb4_bin`，保证 `march` / `March` 可并存。
+`db/schema.sql` 共 17 张表，默认 `utf8mb4_unicode_ci`；`word.headword_key` 单独使用 `utf8mb4_bin`，保证 `march` / `March` 可并存。
 
 | 表 | 作用 | 关键字段 |
 |---|---|---|
@@ -181,6 +181,7 @@
 | `user_wordbook` | 用户书架与轮次游标 | user_id / wordbook_id / current_round_no / last_study_time |
 | `study_group` | 学习组 | user_id / wordbook_id / round_no / group_no / word_count / status / finish_time |
 | `study_group_word` | 组内槽位 | group_id / word_id / position / status |
+| `study_group_pass` | 本轮先过记录（临时） | user_id / wordbook_id / round_no / group_id / word_id |
 | `user_word` | 用户 × 读音身份的状态（收藏 / 熟词 / 出现次数） | is_favorite / is_known / seen_count / first_wordbook_id |
 | `feedback` | 意见反馈 | user_id / content / contact / status / reply / reply_time |
 | `import_log` | Excel 导入记录 | wordbook_id / file_name / total_rows / success_rows / fail_rows / status / error_file |
@@ -247,6 +248,7 @@ config      → MyBatis-Plus 分页与逻辑删除、CORS、上传目录、token
 | GET | `/api/study/current` | 取当前组（无则新建） |
 | POST | `/api/study/group/{id}/next` | 完成本组、取下一组（幂等） |
 | POST | `/api/study/group/{id}/known/{wordId}` | 标熟并即时换词 |
+| POST | `/api/study/group/{id}/pass/{wordId}` | 先过：本轮跳过并换词，下一轮仍出现 |
 | POST | `/api/study/group/{id}/favorite/{wordId}` | 收藏 / 取消收藏 |
 | GET · DELETE | `/api/favorites` · `/api/favorites/{wordId}` | 收藏夹 / 移出 |
 | GET · DELETE | `/api/known` · `/api/known/{wordId}` | 熟词本 / 移出（移出后回到待背池） |
@@ -350,7 +352,7 @@ CI/CD 是三条 GitHub Actions：
 发布说明是版本的一部分，先写 `.github/release-notes/vX.Y.Z.md`，再打 tag：
 
 ```bash
-tools/release.sh v0.5.5        # 检查发布说明、打 tag 并推送
+tools/release.sh v0.5.6        # 检查发布说明、打 tag 并推送
 ```
 
 `tools/release.sh` 会先确认对应的 release note 存在；tag 推送触发 `.github/workflows/release.yml`：`npm run build` → `cap sync android` → 用 secrets 里的 keystore 签名 → `assembleRelease` → 上传 GitHub Release；Release 正文读取 `.github/release-notes/<tag>.md`，不再使用通用模板。APK 可直接覆盖安装。

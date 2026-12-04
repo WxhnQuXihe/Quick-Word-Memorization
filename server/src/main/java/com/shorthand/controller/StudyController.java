@@ -36,6 +36,13 @@ public class StudyController {
         return Result.ok(studyService.markKnown(userId, id, wordId));
     }
 
+    @PostMapping("/group/{id}/pass/{wordId}")
+    public Result pass(@RequestAttribute("userId") Long userId,
+                       @PathVariable("id") Long id,
+                       @PathVariable("wordId") Long wordId) {
+        return Result.ok(studyService.passWord(userId, id, wordId));
+    }
+
     @PostMapping("/group/{id}/favorite/{wordId}")
     public Result favorite(@RequestAttribute("userId") Long userId,
                            @PathVariable("id") Long id,

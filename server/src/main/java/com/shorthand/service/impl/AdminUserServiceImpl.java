@@ -6,12 +6,14 @@ import com.shorthand.common.BizException;
 import com.shorthand.common.PageResult;
 import com.shorthand.domain.AppUser;
 import com.shorthand.domain.StudyGroup;
+import com.shorthand.domain.StudyGroupPass;
 import com.shorthand.domain.StudyGroupWord;
 import com.shorthand.domain.bo.CreateUserBo;
 import com.shorthand.domain.vo.UserVo;
 import com.shorthand.mapper.AppUserMapper;
 import com.shorthand.mapper.FeedbackMapper;
 import com.shorthand.mapper.StudyGroupMapper;
+import com.shorthand.mapper.StudyGroupPassMapper;
 import com.shorthand.mapper.StudyGroupWordMapper;
 import com.shorthand.mapper.UserWordMapper;
 import com.shorthand.mapper.UserWordbookMapper;
@@ -28,6 +30,7 @@ public class AdminUserServiceImpl implements IAdminUserService {
     private final AppUserMapper appUserMapper;
     private final StudyGroupMapper studyGroupMapper;
     private final StudyGroupWordMapper studyGroupWordMapper;
+    private final StudyGroupPassMapper studyGroupPassMapper;
     private final UserWordMapper userWordMapper;
     private final UserWordbookMapper userWordbookMapper;
     private final FeedbackMapper feedbackMapper;
@@ -90,6 +93,8 @@ public class AdminUserServiceImpl implements IAdminUserService {
             studyGroupWordMapper.delete(Wrappers.<StudyGroupWord>lambdaQuery()
                     .in(StudyGroupWord::getGroupId, groupIds));
         }
+        studyGroupPassMapper.delete(Wrappers.<StudyGroupPass>lambdaQuery()
+                .eq(StudyGroupPass::getUserId, userId));
         studyGroupMapper.delete(Wrappers.<StudyGroup>lambdaQuery().eq(StudyGroup::getUserId, userId));
         userWordMapper.delete(Wrappers.<com.shorthand.domain.UserWord>lambdaQuery()
                 .eq(com.shorthand.domain.UserWord::getUserId, userId));

@@ -14,7 +14,7 @@ android {
         applicationId "com.shorthand.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode(envVersionCode ? envVersionCode.toInteger() : 10)
+        versionCode(envVersionCode ? envVersionCode.toInteger() : 11)
         versionName releaseVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
