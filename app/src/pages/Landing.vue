@@ -113,7 +113,7 @@ function confirmAdmin() {
     return
   }
   showAdminGate.value = false
-  window.open('http://godalsoword.top/wiki/admin/login', '_blank', 'noopener')
+  window.open('http://godalsoword.top/admin/login', '_blank', 'noopener')
 }
 
 function closeAdmin() {
