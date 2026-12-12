@@ -12,6 +12,14 @@ export function listBooks(): Promise<any[]> {
   return http.get('/wordbooks')
 }
 
+export function listBookWords(bookId: number, pageNo = 1, pageSize = 50, keyword = ''): Promise<any> {
+  return http.get(`/wordbooks/${bookId}/words`, { params: { pageNo, pageSize, keyword } })
+}
+
+export function getBookWord(bookId: number, wordId: number): Promise<any> {
+  return http.get(`/wordbooks/${bookId}/words/${wordId}`)
+}
+
 export function selectBook(id: number): Promise<any> {
   return http.post(`/wordbooks/${id}/select`)
 }

@@ -1,0 +1,492 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { showConfirmDialog, showToast } from 'vant'
+import { getAnnouncements, getAppVersion, getHome, listBooks, selectBook as selectBookApi } from '../api/app'
+import { APP_VERSION } from '../version'
+import { useAuthStore } from '../stores/auth'
+
+const router = useRouter()
+const route = useRoute()
+const auth = useAuthStore()
+const home = ref<any>(null)
+const books = ref<any[]>([])
+const announcements = ref<any[]>([])
+const loading = ref(true)
+const selectedId = ref<number | null>(null)
+const openedId = ref<number | null>(null)
+const liftedId = ref<number | null>(null)
+const showAdminGate = ref(false)
+const adminPass = ref('')
+
+const todayLabel = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })
+const openedBook = computed(() => books.value.find((book) => book.id === openedId.value) || null)
+const selectedBook = computed(() => books.value.find((book) => book.id === selectedId.value) || null)
+
+const spineColors = ['#3f4c3f', '#6b3c37', '#384b5d', '#675238', '#3e4949']
+
+let pressTimer: number | undefined
+let longPressed = false
+let ignoreClick = false
+let lastTapId: number | null = null
+let lastTapAt = 0
+
+function descriptionFor(book: any) {
+  return (book.description || '一本词书').trim()
+}
+
+function spineHeight(book: any) {
+  const length = Math.max(3, Math.min(8, descriptionFor(book).length))
+  return 164 + (length - 3) * 7
+}
+
+function spineColor(index: number) {
+  return spineColors[index % spineColors.length]
+}
+
+function isCurrent(book: any) {
+  return home.value?.currentBook?.id === book.id
+}
+
+function bookLearned(book: any) {
+  if (isCurrent(book)) return home.value?.learnedCount || 0
+  return book.learnedCount || 0
+}
+
+function bookPercent(book: any) {
+  if (!book?.wordCount) return 0
+  return Math.min(100, Math.round((bookLearned(book) / book.wordCount) * 100))
+}
+
+async function load() {
+  loading.value = true
+  try {
+    const [h, b, a] = await Promise.all([getHome(), listBooks(), getAnnouncements()])
+    home.value = h
+    books.value = b
+    announcements.value = a
+    const initial = Number(route.query.open)
+    if (initial && b.some((book: any) => book.id === initial)) {
+      openedId.value = initial
+      selectedId.value = initial
+    } else {
+      selectedId.value = h?.currentBook?.id || b[0]?.id || null
+    }
+    await nextTick()
+    if (openedId.value) lockBody()
+  } finally {
+    loading.value = false
+  }
+}
+
+function lockBody() {
+  document.body.style.overflow = 'hidden'
+}
+
+function unlockBody() {
+  document.body.style.overflow = ''
+}
+
+function openBook(book: any) {
+  selectedId.value = book.id
+  openedId.value = book.id
+  lockBody()
+  router.replace({ query: { ...route.query, open: String(book.id) } })
+}
+
+function closeBook() {
+  openedId.value = null
+  unlockBody()
+  const query = { ...route.query }
+  delete query.open
+  router.replace({ query })
+}
+
+function chooseBook(book: any) {
+  selectedId.value = book.id
+}
+
+function onBookClick(book: any, event: PointerEvent) {
+  if (ignoreClick) return
+  if (event.pointerType === 'touch') {
+    const now = Date.now()
+    if (lastTapId === book.id && now - lastTapAt < 420) {
+      openBook(book)
+      lastTapId = null
+      return
+    }
+    lastTapId = book.id
+    lastTapAt = now
+    chooseBook(book)
+    return
+  }
+  chooseBook(book)
+}
+
+function onBookDoubleClick(book: any) {
+  openBook(book)
+}
+
+function startPress(book: any, event: PointerEvent) {
+  if (event.pointerType === 'mouse') return
+  longPressed = false
+  pressTimer = window.setTimeout(() => {
+    longPressed = true
+    liftedId.value = book.id
+    selectedId.value = book.id
+    if (navigator.vibrate) navigator.vibrate(10)
+    showToast('再点一次，翻开这本书')
+  }, 430)
+}
+
+function endPress() {
+  window.clearTimeout(pressTimer)
+  if (longPressed) {
+    ignoreClick = true
+    window.setTimeout(() => { ignoreClick = false }, 280)
+  }
+}
+
+async function continueStudy(book: any) {
+  try {
+    await selectBookApi(book.id)
+    closeBook()
+    router.push({ name: 'study', params: { bookId: book.id }, query: { name: book.name } })
+  } catch {
+    showToast('这本书暂时打不开')
+  }
+}
+
+function openWords(book: any) {
+  closeBook()
+  router.push({ name: 'all-words', params: { bookId: book.id }, query: { name: book.name } })
+}
+
+function openCollection(path: string) {
+  closeBook()
+  router.push(path)
+}
+
+function openWiki() {
+  window.open('http://godalsoword.top/wiki/', '_blank', 'noopener')
+}
+
+function askAdmin() {
+  adminPass.value = ''
+  showAdminGate.value = true
+}
+
+function confirmAdmin() {
+  if (adminPass.value.trim() !== 'bgnk') {
+    showToast('通行码不对')
+    return
+  }
+  showAdminGate.value = false
+  window.open('http://godalsoword.top/wiki/admin/login', '_blank', 'noopener')
+}
+
+function closeAdmin() {
+  showAdminGate.value = false
+}
+
+async function checkUpdate() {
+  const info = await getAppVersion()
+  if (info?.latestVersion && info.latestVersion !== APP_VERSION) {
+    showConfirmDialog({
+      title: '发现新版本',
+      message: `最新版本 ${info.latestVersion}\n${info.notes || ''}`,
+      confirmButtonText: '去下载',
+      cancelButtonText: '稍后'
+    }).then(() => {
+      window.open(info.downloadUrl, '_blank')
+    }).catch(() => {})
+  }
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    if (showAdminGate.value) closeAdmin()
+    else if (openedId.value) closeBook()
+  }
+}
+
+onMounted(async () => {
+  await load()
+  checkUpdate()
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  unlockBody()
+  window.clearTimeout(pressTimer)
+  window.removeEventListener('keydown', onKeydown)
+})
+</script>
+
+<template>
+  <div class="page shelf-page">
+    <header class="shelf-hero">
+      <div class="shelf-copy">
+        <div class="eyebrow">SHORTHAND · LIBRARY</div>
+        <h1 class="serif">书架</h1>
+        <p class="shelf-sub">Hi，{{ auth.name || '神也' }}。今晚从哪一本开始？</p>
+      </div>
+      <div class="shelf-side">
+        <div class="date">{{ todayLabel }}</div>
+        <div class="streak"><b>{{ home?.streakDays || 0 }}</b><span>天连续</span></div>
+      </div>
+    </header>
+
+    <section v-if="announcements.length" class="notice">
+      <div class="notice-head"><span class="notice-dot"></span><span>公告</span><span class="notice-time">{{ (announcements[0].publishTime || announcements[0].createTime || '').replace('T', ' ').slice(0, 16) }}</span></div>
+      <h3 class="serif">{{ announcements[0].title }}</h3>
+      <p>{{ announcements[0].content }}</p>
+    </section>
+
+    <div v-if="loading" class="card skeleton">正在把书一本本摆上架…</div>
+
+    <template v-else>
+      <section class="card library-card">
+        <div class="library-head">
+          <span>你的书架 · {{ books.length }} 本</span>
+          <span>单击抬起 · 双击翻开</span>
+        </div>
+        <div v-if="books.length" class="shelf-scene">
+          <div class="spine-row">
+            <button
+              v-for="(book, index) in books"
+              :key="book.id"
+              type="button"
+              class="book-spine"
+              :class="{ selected: selectedId === book.id, lifted: liftedId === book.id, current: isCurrent(book) }"
+              :style="{ '--spine': spineColor(index), '--spine-height': `${spineHeight(book)}px` }"
+              :aria-label="`${book.name}，${descriptionFor(book)}${isCurrent(book) ? '，当前在读' : ''}`"
+              @click="onBookClick(book, $event)"
+              @dblclick="onBookDoubleClick(book)"
+              @pointerdown="startPress(book, $event)"
+              @pointerup="endPress"
+              @pointercancel="endPress"
+              @keydown.enter.prevent="openBook(book)"
+            >
+              <span v-if="isCurrent(book)" class="spine-mark">在读</span>
+              <span class="spine-title">{{ book.name }}</span>
+              <span class="spine-desc">{{ descriptionFor(book) }}</span>
+              <span class="spine-bottom">SHORTHAND</span>
+            </button>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+        </div>
+        <div v-else class="empty-card">
+          <div class="empty-mark">书</div>
+          <h2 class="serif">书架还空着</h2>
+          <p>等一本词书被放上来。</p>
+        </div>
+
+        <div v-if="selectedBook" class="selected-line">
+          <div class="selected-copy">
+            <span class="selected-kicker">{{ isCurrent(selectedBook) ? '正在读' : '已选中' }}</span>
+            <b>{{ selectedBook.name }}</b>
+            <span>{{ descriptionFor(selectedBook) }} · {{ selectedBook.wordCount?.toLocaleString() }} 词</span>
+          </div>
+          <button type="button" class="text-action" @click="openBook(selectedBook)">翻开 ↗</button>
+        </div>
+      </section>
+
+      <section class="quick">
+        <button class="mini" type="button" @click="router.push('/favorites')">
+          <span class="mini-icon">☆</span>
+          <span class="mini-label">收藏夹</span>
+          <b>{{ home?.favoriteCount || 0 }}</b>
+        </button>
+        <button class="mini" type="button" @click="router.push('/known')">
+          <span class="mini-icon">✓</span>
+          <span class="mini-label">熟词本</span>
+          <b>{{ home?.knownCount || 0 }}</b>
+        </button>
+      </section>
+
+      <p class="shelf-hint">书脊上的字越密，故事越长。别急着读完，今晚只翻一页。</p>
+
+      <div class="channel-links" aria-label="相关入口">
+        <button type="button" class="channel-link" @click="openWiki"><span>星河设定集</span><span aria-hidden="true">↗</span></button>
+        <button type="button" class="channel-link" @click="askAdmin"><span>星河后台</span><span aria-hidden="true">⌁</span></button>
+      </div>
+    </template>
+
+    <div v-if="showAdminGate" class="gate-mask" @click.self="closeAdmin">
+      <form class="gate-card" @submit.prevent="confirmAdmin">
+        <p class="gate-kicker">星河后台 / GATE</p>
+        <h3>请输入通行码</h3>
+        <p class="gate-help">这里只给值守的人。</p>
+        <input v-model="adminPass" type="password" placeholder="通行码" autocomplete="current-password" autofocus />
+        <div class="gate-actions">
+          <button type="button" class="gate-cancel" @click="closeAdmin">取消</button>
+          <button type="submit" class="gate-enter">进入后台 ↗</button>
+        </div>
+      </form>
+    </div>
+
+    <teleport to="body">
+      <transition name="book-open">
+        <div v-if="openedBook" class="book-overlay" @click.self="closeBook">
+          <article class="book-modal">
+            <button type="button" class="book-close" aria-label="合上书本" @click="closeBook">×</button>
+            <div class="book-pages">
+              <section class="book-page left-page">
+                <div class="page-top"><span>BOOK / {{ String(openedBook.id).padStart(2, '0') }}</span><span>{{ isCurrent(openedBook) ? 'NOW READING' : 'ON THE SHELF' }}</span></div>
+                <div class="page-title">
+                  <span class="page-seal">神</span>
+                  <h2 class="serif">{{ openedBook.name }}</h2>
+                  <p>{{ descriptionFor(openedBook) }}</p>
+                </div>
+                <div class="page-progress">
+                  <div class="progress-meta"><span>进度</span><b>{{ bookPercent(openedBook) }}%</b></div>
+                  <div class="progress-track"><i :style="{ width: bookPercent(openedBook) + '%' }"></i></div>
+                  <p>{{ bookLearned(openedBook) }} / {{ openedBook.wordCount?.toLocaleString() }} 词 · 第 {{ openedBook.currentRoundNo || 1 }} 轮</p>
+                </div>
+                <div class="page-foot">SHORTHAND · 深夜频道</div>
+              </section>
+
+              <section class="book-page right-page">
+                <div class="page-top"><span>目录 / CONTENTS</span><span>01</span></div>
+                <h3 class="serif">{{ isCurrent(openedBook) ? '继续读这一本' : '从这一本开始' }}</h3>
+                <div class="page-actions">
+                  <button type="button" class="page-primary" @click="continueStudy(openedBook)">
+                    <span>{{ isCurrent(openedBook) ? '继续背' : '开始背' }}</span><span>↗</span>
+                  </button>
+                  <button type="button" class="page-item" @click="openWords(openedBook)"><span>查看全部单词</span><span>›</span></button>
+                  <button type="button" class="page-item" @click="openCollection('/favorites')"><span>收藏夹</span><span>›</span></button>
+                  <button type="button" class="page-item" @click="openCollection('/known')"><span>熟词本</span><span>›</span></button>
+                  <button type="button" class="page-item subtle" @click="closeBook"><span>换一本书</span><span>↩</span></button>
+                </div>
+                <div class="page-foot">记忆不是冲刺，是一盏一盏亮起来的灯。</div>
+              </section>
+            </div>
+          </article>
+        </div>
+      </transition>
+    </teleport>
+  </div>
+</template>
+
+<style scoped>
+.shelf-page { padding-top: 14px; }
+.shelf-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 14px 2px 22px; }
+.eyebrow { font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .18em; color: var(--muted); margin-bottom: 8px; }
+.shelf-hero h1 { margin: 0 0 5px; font-size: 36px; line-height: 1; font-weight: 500; letter-spacing: -.05em; }
+.shelf-sub { margin: 0; color: var(--accent); font-size: 12px; letter-spacing: .06em; }
+.shelf-side { flex: none; text-align: right; }
+.date { color: var(--muted); font-size: 11px; margin: 4px 0 9px; white-space: nowrap; }
+.streak { display: inline-flex; align-items: baseline; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; background: var(--surface); color: var(--muted); }
+.streak b { font-family: ui-monospace, monospace; font-size: 16px; color: var(--accent); font-weight: 600; }
+.streak span { font-size: 10px; }
+.notice { margin-bottom: 14px; padding: 15px 17px 14px; background: rgba(180, 67, 47, .045); border: 1px solid rgba(180, 67, 47, .18); border-radius: 16px; }
+.notice-head { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--accent); letter-spacing: .1em; }
+.notice-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.notice-time { margin-left: auto; font-family: ui-monospace, monospace; font-size: 8px; color: #a1988a; letter-spacing: 0; }
+.notice h3 { font-size: 18px; font-weight: 500; margin: 7px 0 4px; }
+.notice p { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 0; white-space: pre-wrap; }
+.skeleton { color: var(--muted); font-size: 13px; }
+.library-card { padding: 18px 20px 16px; overflow: hidden; }
+.library-head { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.shelf-scene { position: relative; padding: 28px 5px 15px; }
+.spine-row { display: flex; align-items: flex-end; justify-content: center; gap: clamp(8px, 2.5vw, 24px); min-height: 224px; padding: 0 12px; }
+.book-spine {
+  position: relative; display: flex; flex-direction: column; align-items: center; width: clamp(36px, 6vw, 49px); height: var(--spine-height);
+  padding: 14px 6px 10px; border: 0; border-radius: 4px 4px 2px 2px; background: var(--spine); color: #f4eddc; cursor: pointer;
+  box-shadow: 5px 7px 0 rgba(44, 34, 24, .12), inset 2px 0 rgba(255,255,255,.12), inset -3px 0 rgba(0,0,0,.16);
+  transition: transform .25s ease, box-shadow .25s ease; transform-origin: bottom center;
+}
+.book-spine:nth-child(2n) { transform: translateY(3px) rotate(.7deg); }
+.book-spine:nth-child(3n) { transform: translateY(-2px) rotate(-.5deg); }
+.book-spine:hover, .book-spine.selected, .book-spine.lifted { transform: translateY(-18px) rotate(0); box-shadow: 10px 18px 25px rgba(44,34,24,.18), inset 2px 0 rgba(255,255,255,.15), inset -3px 0 rgba(0,0,0,.16); z-index: 2; }
+.book-spine.current { outline: 1px solid rgba(180,67,47,.55); outline-offset: 3px; }
+.book-spine:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.spine-mark { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); color: #f2d68d; font-size: 8px; letter-spacing: .1em; white-space: nowrap; }
+.spine-title { writing-mode: vertical-rl; text-orientation: mixed; font-family: "Songti SC", "STSong", serif; font-size: 13px; letter-spacing: .08em; line-height: 1.2; max-height: 58%; overflow: hidden; }
+.spine-desc { writing-mode: vertical-rl; text-orientation: mixed; margin-top: 11px; color: rgba(244,237,220,.64); font-size: 8px; letter-spacing: .04em; line-height: 1.2; max-height: 28%; overflow: hidden; }
+.spine-bottom { position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%) rotate(180deg); writing-mode: vertical-rl; font-family: ui-monospace, monospace; font-size: 6px; letter-spacing: .08em; color: rgba(244,237,220,.38); }
+.shelf-board { height: 9px; margin: 0 -20px -16px; background: linear-gradient(180deg, #b8a483, #8d785b 45%, #6c5944); box-shadow: 0 7px 11px rgba(72, 54, 33, .16); }
+.selected-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.selected-copy { min-width: 0; }
+.selected-copy b { display: block; margin: 2px 0 3px; font-family: "Songti SC", serif; font-size: 17px; font-weight: 500; }
+.selected-copy span:last-child { display: block; color: var(--muted); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selected-kicker { color: var(--accent); font-family: ui-monospace, monospace; font-size: 8px; letter-spacing: .12em; }
+.text-action { flex: none; border: 0; background: transparent; color: var(--accent); padding: 8px 0; font-size: 12px; cursor: pointer; }
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.mini { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 15px 16px; text-align: left; display: grid; grid-template-columns: 24px 1fr auto; align-items: center; column-gap: 7px; row-gap: 2px; }
+.mini-icon { grid-row: span 2; color: var(--star); font-size: 17px; }
+.mini-label { font-size: 11px; color: var(--muted); }
+.mini b { grid-row: span 2; grid-column: 3; font-family: ui-monospace, monospace; font-size: 22px; font-weight: 400; }
+.shelf-hint { margin: 23px 2px 0; color: #938a7c; font-family: "Songti SC", serif; font-size: 11px; line-height: 1.8; letter-spacing: .04em; }
+.channel-links { display: flex; gap: 20px; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 14px; }
+.channel-link { display: flex; align-items: center; gap: 12px; border: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; padding: 4px 0; font-size: 11px; }
+.channel-link:hover { color: var(--accent); border-color: var(--accent); }
+.empty-card { text-align: center; padding: 34px 20px 26px; }
+.empty-mark { width: 52px; height: 52px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; margin: 0 auto 14px; color: var(--accent); font-family: "Iowan Old Style", Georgia, serif; font-size: 24px; }
+.empty-card h2 { font-size: 23px; margin: 0 0 6px; font-weight: 500; }
+.empty-card p { color: var(--muted); font-size: 12px; margin: 0; }
+
+.book-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 30px 20px; background: rgba(20, 17, 12, .66); backdrop-filter: blur(7px); }
+.book-modal { position: relative; width: min(930px, 100%); max-height: 88vh; overflow: auto; background: #ede3d0; box-shadow: 0 35px 90px rgba(0,0,0,.32), 15px 15px 0 rgba(180,67,47,.2); }
+.book-close { position: absolute; z-index: 2; top: 13px; right: 15px; width: 32px; height: 32px; border: 1px solid rgba(26,23,19,.18); border-radius: 50%; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+.book-pages { display: grid; grid-template-columns: 1fr 1fr; min-height: 470px; }
+.book-page { position: relative; display: flex; flex-direction: column; padding: 32px 34px 22px; background: #f7f0e2; }
+.book-page + .book-page { border-left: 1px solid #d8cbb7; background: #fbf6eb; }
+.book-page::before { content: ''; position: absolute; inset: 12px; border: 1px solid rgba(180,67,47,.12); pointer-events: none; }
+.page-top { display: flex; justify-content: space-between; gap: 12px; color: #978b79; font-family: ui-monospace, monospace; font-size: 8px; letter-spacing: .13em; }
+.page-title { margin: 50px 0 0; }
+.page-seal { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 15px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-family: "Songti SC", serif; font-size: 17px; }
+.page-title h2 { margin: 0 0 8px; font-family: "Songti SC", "STSong", serif; font-size: clamp(28px, 4vw, 44px); font-weight: 500; letter-spacing: -.06em; line-height: 1.1; }
+.page-title p { margin: 0; color: var(--accent); font-family: "Songti SC", serif; font-size: 15px; letter-spacing: .08em; }
+.page-progress { margin: auto 0 0; padding-top: 44px; }
+.progress-meta { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 10px; }
+.progress-meta b { color: var(--accent); font-family: ui-monospace, monospace; font-size: 18px; font-weight: 500; }
+.progress-track { height: 3px; margin: 9px 0 7px; background: #e5d8c4; }
+.progress-track i { display: block; height: 100%; background: var(--accent); }
+.page-progress p { margin: 0; color: var(--muted); font-size: 10px; }
+.page-foot { margin-top: 28px; color: #a19480; font-family: ui-monospace, monospace; font-size: 8px; letter-spacing: .1em; }
+.right-page h3 { margin: 51px 0 24px; font-family: "Songti SC", serif; font-size: 25px; font-weight: 500; letter-spacing: -.04em; }
+.page-actions { display: flex; flex-direction: column; gap: 8px; }
+.page-primary, .page-item { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 13px 14px; text-align: left; cursor: pointer; font-size: 12px; }
+.page-primary { border-color: var(--ink); background: var(--ink); color: #fffaf0; }
+.page-primary:hover { background: var(--accent); border-color: var(--accent); }
+.page-item:hover { border-color: var(--accent); color: var(--accent); }
+.page-item.subtle { border-color: transparent; color: var(--muted); }
+.gate-mask { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(8,8,7,.72); backdrop-filter: blur(4px); }
+.gate-card { width: min(390px, 100%); padding: 28px; background: var(--surface); border: 1px solid var(--line); box-shadow: 16px 20px 0 rgba(0,0,0,.15); }
+.gate-kicker { margin: 0 0 18px; color: var(--accent); font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .15em; }
+.gate-card h3 { margin: 0 0 6px; font-family: "Songti SC", serif; font-size: 27px; font-weight: 500; letter-spacing: -.05em; }
+.gate-help { margin: 0 0 20px; color: var(--muted); font-size: 12px; }
+.gate-card input { width: 100%; padding: 12px 13px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); outline: 0; font: inherit; }
+.gate-card input:focus { border-color: var(--accent); }
+.gate-actions { display: flex; justify-content: flex-end; gap: 16px; margin-top: 18px; }
+.gate-actions button { border: 0; background: transparent; cursor: pointer; padding: 7px 0; font-size: 12px; }
+.gate-cancel { color: var(--muted); }
+.gate-enter { color: var(--accent); }
+.book-open-enter-active, .book-open-leave-active { transition: opacity .25s ease; }
+.book-open-enter-active .book-modal, .book-open-leave-active .book-modal { transition: transform .3s ease, opacity .3s ease; }
+.book-open-enter-from, .book-open-leave-to { opacity: 0; }
+.book-open-enter-from .book-modal, .book-open-leave-to .book-modal { transform: translateY(16px) scale(.97); opacity: 0; }
+@media (min-width: 900px) {
+  .shelf-page { max-width: 860px; }
+}
+@media (max-width: 760px) {
+  .shelf-hero h1 { font-size: 32px; }
+  .library-card { padding: 16px 14px 14px; }
+  .library-head { display: block; line-height: 1.8; }
+  .spine-row { gap: 9px; padding: 0 4px; min-height: 205px; }
+  .book-spine { width: 38px; }
+  .selected-line { align-items: flex-end; }
+  .book-overlay { padding: 14px 10px; }
+  .book-modal { max-height: 92vh; }
+  .book-pages { display: block; min-height: 0; }
+  .book-page { min-height: 370px; padding: 27px 24px 20px; }
+  .book-page + .book-page { border-left: 0; border-top: 1px solid #d8cbb7; }
+  .page-title { margin-top: 32px; }
+  .right-page h3 { margin-top: 32px; }
+  .page-foot { margin-top: 22px; }
+  .channel-links { justify-content: space-between; gap: 10px; }
+  .quick { gap: 9px; }
+}
+</style>

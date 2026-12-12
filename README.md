@@ -5,7 +5,7 @@
 不开放注册，不设每日目标，不排复习队列 —— 只做一件事：把一本词书按轮次刷完。
 
 > 项目名 `Shorthand`，App 显示名「神也背单词」。仓库为 monorepo，用户端、管理后台、服务端共用一套 REST API。
-> 当前版本：**v0.5.6**（Android 签名包；学习页新增「先过」，本轮跳过并换词、下一轮仍会出现；音标同时标注英音/美音；学习页支持「全部释义」底部弹层；后端五本词书与 6,766 条单词音频已于 2026-11-27 就绪）。
+> 当前版本：**v0.6.0**（Android 签名包；新增「深夜背单词」Web 主页与书架，App 直接进书架；书架支持双击翻书、查看全部单词和懒加载释义；词书简介改为抽象短句；五本词书与 6,766 条单词音频已就绪）。
 > 本文按当前代码写成，不是方案文档的转述；两者冲突时以代码为准。
 
 ## 目录
@@ -41,7 +41,7 @@
 
 | 端 | 已实现 |
 |---|---|
-| 用户端（App / 移动端 Web） | 登录；词书选择与进度（难度 1–10）；10 词一组背单词；标熟即时换词；先过（本轮跳过、下一轮仍见）；收藏；收藏夹（可再背、20 条/页、释义点击展开）；熟词本（只读、20 条/页、可移出、释义点击展开）；主页概览与连续学习天数；公告；意见反馈与回复查看；单词朗读；版本更新提示 |
+| 用户端（App / 移动端 Web） | 登录；Web「深夜背单词」入口；App 直接进书架；词书选择与进度（难度 1–10）；10 词一组背单词；标熟即时换词；先过（本轮跳过、下一轮仍见）；收藏；收藏夹（可再背、20 条/页、释义点击展开）；熟词本（只读、20 条/页、可移出、释义点击展开）；书架概览、全部单词与懒加载释义；连续学习天数；公告；意见反馈与回复查看；单词朗读；版本更新提示 |
 | 管理后台 | 总览看板（KPI、词书表、近 14 天活跃度、最近用户、最近导入、JVM 与运行时长）；词书增删改、上下架与 Excel 导出；词条增删改查、试听与替换单词音频；Excel 批量导入与导入记录；用户建号、重置密码、删除（级联清理学习记录）；反馈查看与回复；公告发布 |
 | 明确不做 | 注册、支付、社区、实时 TTS / 跟读评分、遗忘曲线、每日目标、复习队列、多管理员、多租户、iOS 维护（工程保留） |
 
@@ -244,6 +244,8 @@ config      → MyBatis-Plus 分页与逻辑删除、CORS、上传目录、token
 | GET | `/api/home` | 主页：当前词书、进度、收藏数、熟词数、连续天数 |
 | GET | `/api/wordbooks` | 已上架词书列表 |
 | GET | `/api/wordbooks/mine` | 我的书架 |
+| GET | `/api/wordbooks/{id}/words` | 本书单词列表（先返回词/音标，支持分页和关键词） |
+| GET | `/api/wordbooks/{id}/words/{wordId}` | 单词详情（本书义项 + allSenses） |
 | POST | `/api/wordbooks/{id}/select` | 选书 |
 | GET | `/api/study/current` | 取当前组（无则新建） |
 | POST | `/api/study/group/{id}/next` | 完成本组、取下一组（幂等） |
@@ -280,7 +282,9 @@ config      → MyBatis-Plus 分页与逻辑删除、CORS、上传目录、token
 | 路由 | 页面 | 说明 |
 |---|---|---|
 | `/login` | Login | 唯一入口，注册入口显式关闭 |
-| `/` | Home | 词书进度、收藏/熟词入口、公告、连续天数 |
+| `/` | Landing | Web「深夜背单词」入口；App 启动重定向到 `/shelf` |
+| `/shelf` | Shelf | 书架、进度、收藏/熟词入口、公告、翻开书本 |
+| `/books/:bookId/words` | AllWords | 全部单词、搜索、点击懒加载释义 |
 | `/study/:bookId` | Study | 背单词主界面 |
 | `/favorites` · `/favorites/study` | Favorites / FavoriteStudy | 收藏夹与「背收藏夹」 |
 | `/known` | Known | 熟词本（只读 + 移出） |
@@ -352,7 +356,7 @@ CI/CD 是三条 GitHub Actions：
 发布说明是版本的一部分，先写 `.github/release-notes/vX.Y.Z.md`，再打 tag：
 
 ```bash
-tools/release.sh v0.5.6        # 检查发布说明、打 tag 并推送
+tools/release.sh v0.6.0        # 检查发布说明、打 tag 并推送
 ```
 
 `tools/release.sh` 会先确认对应的 release note 存在；tag 推送触发 `.github/workflows/release.yml`：`npm run build` → `cap sync android` → 用 secrets 里的 keystore 签名 → `assembleRelease` → 上传 GitHub Release；Release 正文读取 `.github/release-notes/<tag>.md`，不再使用通用模板。APK 可直接覆盖安装。

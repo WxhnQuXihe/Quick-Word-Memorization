@@ -60,7 +60,7 @@ onMounted(load)
       <button class="study-link" @click="router.push('/favorites/study')">背收藏夹</button>
     </header>
     <div v-if="loading && !rows.length" class="card loading">正在翻收藏夹…</div>
-    <div v-else-if="!rows.length" class="card empty-card"><div class="empty-mark">☆</div><h2 class="serif">还没有收藏</h2><p>在背单词时点一下星标，词就会汇到这里。</p><van-button type="primary" round @click="router.replace('/')">去背单词</van-button></div>
+    <div v-else-if="!rows.length" class="card empty-card"><div class="empty-mark">☆</div><h2 class="serif">还没有收藏</h2><p>在背单词时点一下星标，词就会汇到这里。</p><van-button type="primary" round @click="router.replace('/shelf')">去背单词</van-button></div>
     <div v-else class="list" :class="{ dim: loading }">
       <article v-for="r in rows" :key="r.id" class="item">
         <div class="item-main">

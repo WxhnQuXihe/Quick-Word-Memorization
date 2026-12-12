@@ -144,7 +144,7 @@ async function handleNext() {
 
 function confirmExit() {
   showExit.value = false
-  router.replace('/')
+  router.replace('/shelf')
 }
 
 onMounted(load)
@@ -165,7 +165,7 @@ onMounted(load)
       <div class="done-mark">✓</div>
       <h2 class="serif">这本书已经全部标熟了</h2>
       <p>去换一本，或者回主页看看。</p>
-      <van-button type="primary" round @click="router.replace('/')">回主页</van-button>
+      <van-button type="primary" round @click="router.replace('/shelf')">回主页</van-button>
     </div>
 
     <main v-else class="grid">

@@ -53,6 +53,6 @@ app:
   audio-dir: ${APP_AUDIO_DIR:./data/audio}
   token-secret: ${APP_TOKEN_SECRET:shorthand-dev-secret-change-me}
   token-days: ${APP_TOKEN_DAYS:90}
-  latest-version: ${APP_LATEST_VERSION:0.5.6}
+  latest-version: ${APP_LATEST_VERSION:0.6.0}
   download-url: ${APP_DOWNLOAD_URL:https://github.com/WxhnQuXihe/Quick-Word-Memorization/releases/latest}
-  update-notes: ${APP_UPDATE_NOTES:学习页新增「先过」，本轮跳过并换词，下一轮仍会出现}
+  update-notes: ${APP_UPDATE_NOTES:新增深夜背单词主页与书架：App 直接进书架，支持双击翻书、查看全部单词和懒加载释义}

@@ -60,7 +60,7 @@ onMounted(load)
       <span v-if="total" class="count">{{ total }} 词</span>
     </header>
     <div v-if="loading && !rows.length" class="card loading">正在翻熟词本…</div>
-    <div v-else-if="!rows.length" class="card empty-card"><div class="empty-mark">✓</div><h2 class="serif">还没有熟词</h2><p>背单词时点「标熟」，词就会来这里。</p><van-button type="primary" round @click="router.replace('/')">去背单词</van-button></div>
+    <div v-else-if="!rows.length" class="card empty-card"><div class="empty-mark">✓</div><h2 class="serif">还没有熟词</h2><p>背单词时点「标熟」，词就会来这里。</p><van-button type="primary" round @click="router.replace('/shelf')">去背单词</van-button></div>
     <div v-else class="list" :class="{ dim: loading }">
       <article v-for="r in rows" :key="r.id" class="item">
         <div class="item-main">
