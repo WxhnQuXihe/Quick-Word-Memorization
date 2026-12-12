@@ -2,6 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showConfirmDialog, showToast } from 'vant'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, RotateCcw, Star, X } from 'lucide-vue-next'
+import { gsap } from 'gsap'
 import { getAnnouncements, getAppVersion, getHome, listBooks, selectBook as selectBookApi } from '../api/app'
 import { APP_VERSION } from '../version'
 import { useAuthStore } from '../stores/auth'
@@ -9,6 +11,8 @@ import { useAuthStore } from '../stores/auth'
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
+const root = ref<HTMLElement | null>(null)
+let gsapContext: ReturnType<typeof gsap.context> | null = null
 const home = ref<any>(null)
 const books = ref<any[]>([])
 const announcements = ref<any[]>([])
@@ -173,20 +177,29 @@ onMounted(async () => {
   await load()
   checkUpdate()
   window.addEventListener('keydown', onKeydown)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    nextTick(() => {
+      gsapContext = gsap.context(() => {
+        gsap.from('.book-spine', { y: 22, autoAlpha: 0, duration: .5, stagger: .06, ease: 'power3.out' })
+        gsap.from('.library-card', { autoAlpha: 0, y: 12, duration: .45, ease: 'power2.out' })
+      }, root.value || undefined)
+    })
+  }
 })
 
 onBeforeUnmount(() => {
   unlockBody()
   window.clearTimeout(pressTimer)
   window.removeEventListener('keydown', onKeydown)
+  gsapContext?.revert()
 })
 </script>
 
 <template>
-  <div class="page shelf-page">
+  <div ref="root" class="page shelf-page">
     <header class="shelf-hero">
       <div class="shelf-copy">
-        <div class="eyebrow">SHORTHAND · LIBRARY</div>
+        <div class="eyebrow">书桌 · 词书</div>
         <h1 class="serif">书架</h1>
         <p class="shelf-sub">Hi，{{ auth.name || '神也' }}。今晚从哪一本开始？</p>
       </div>
@@ -196,19 +209,22 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <section v-if="announcements.length" class="notice">
-      <div class="notice-head"><span class="notice-dot"></span><span>公告</span><span class="notice-time">{{ (announcements[0].publishTime || announcements[0].createTime || '').replace('T', ' ').slice(0, 16) }}</span></div>
-      <h3 class="serif">{{ announcements[0].title }}</h3>
+    <details v-if="announcements.length" class="notice">
+      <summary>
+        <span class="notice-label">公告</span>
+        <b class="serif">{{ announcements[0].title }}</b>
+        <span class="notice-time">{{ (announcements[0].publishTime || announcements[0].createTime || '').replace('T', ' ').slice(0, 10) }}</span>
+      </summary>
       <p>{{ announcements[0].content }}</p>
-    </section>
+    </details>
 
     <div v-if="loading" class="card skeleton">正在把书一本本摆上架…</div>
 
     <template v-else>
       <section class="card library-card">
         <div class="library-head">
-          <span>你的书架 · {{ books.length }} 本</span>
-          <span>单击抬起 · 双击或「翻开」</span>
+          <span>{{ books.length }} 本词书</span>
+          <span>单击选中 · 双击翻开</span>
         </div>
         <div v-if="books.length" class="shelf-scene">
           <div class="spine-row">
@@ -227,9 +243,7 @@ onBeforeUnmount(() => {
               @pointercancel="endPress"
               @keydown.enter.prevent="openBook(book)"
             >
-              <span v-if="isCurrent(book)" class="spine-mark">在读</span>
               <span class="spine-desc">{{ descriptionFor(book) }}</span>
-              <span class="spine-bottom">SHORTHAND</span>
             </button>
           </div>
           <div class="shelf-board" aria-hidden="true"></div>
@@ -246,18 +260,18 @@ onBeforeUnmount(() => {
             <b>{{ selectedBook.name }}</b>
             <span>{{ descriptionFor(selectedBook) }} · {{ selectedBook.wordCount?.toLocaleString() }} 词</span>
           </div>
-          <button type="button" class="text-action" @click="openBook(selectedBook)">翻开 ↗</button>
+          <button type="button" class="text-action" @click="openBook(selectedBook)">翻开 <ArrowUpRight :size="13" :stroke-width="1.8" /></button>
         </div>
       </section>
 
       <section class="quick">
         <button class="mini" type="button" @click="router.push('/favorites')">
-          <span class="mini-icon">☆</span>
+          <span class="mini-icon"><Star :size="17" :stroke-width="1.7" /></span>
           <span class="mini-label">收藏夹</span>
           <b>{{ home?.favoriteCount || 0 }}</b>
         </button>
         <button class="mini" type="button" @click="router.push('/known')">
-          <span class="mini-icon">✓</span>
+          <span class="mini-icon"><Check :size="17" :stroke-width="2" /></span>
           <span class="mini-label">熟词本</span>
           <b>{{ home?.knownCount || 0 }}</b>
         </button>
@@ -272,7 +286,7 @@ onBeforeUnmount(() => {
           <article class="book-modal">
             <div class="book-pages">
               <section class="book-page left-page">
-                <div class="page-top"><span>BOOK / {{ String(openedBook.id).padStart(2, '0') }}</span><span>{{ isCurrent(openedBook) ? 'NOW READING' : 'ON THE SHELF' }}</span></div>
+                <div class="page-top"><span>词书 {{ String(openedBook.id).padStart(2, '0') }}</span><span>{{ isCurrent(openedBook) ? '正在读' : '待翻' }}</span></div>
                 <div class="page-title">
                   <span class="page-seal">神</span>
                   <h2 class="serif">{{ openedBook.name }}</h2>
@@ -283,21 +297,21 @@ onBeforeUnmount(() => {
                   <div class="progress-track"><i :style="{ width: bookPercent(openedBook) + '%' }"></i></div>
                   <p>{{ bookLearned(openedBook) }} / {{ openedBook.wordCount?.toLocaleString() }} 词 · 第 {{ openedBook.currentRoundNo || 1 }} 轮</p>
                 </div>
-                <div class="page-foot">SHORTHAND · 深夜频道</div>
+                <div class="page-foot">神也背单词 · 书桌</div>
               </section>
 
               <section class="book-page right-page">
-                <button type="button" class="book-close" aria-label="合上书本" @click="closeBook">合上 <span aria-hidden="true">×</span></button>
-                <div class="page-top"><span>目录 / CONTENTS</span><span>01</span></div>
+                <button type="button" class="book-close" aria-label="合上书本" @click="closeBook">合上 <X :size="13" :stroke-width="1.8" /></button>
+                <div class="page-top"><span>目录</span><span>01</span></div>
                 <h3 class="serif">{{ isCurrent(openedBook) ? '继续读这一本' : '从这一本开始' }}</h3>
                 <div class="page-actions">
                   <button type="button" class="page-primary" @click="continueStudy(openedBook)">
-                    <span>{{ isCurrent(openedBook) ? '继续背' : '开始背' }}</span><span>↗</span>
+                    <span>{{ isCurrent(openedBook) ? '继续背' : '开始背' }}</span><ArrowUpRight :size="15" :stroke-width="1.8" />
                   </button>
-                  <button type="button" class="page-item" @click="openWords(openedBook)"><span>查看全部单词</span><span>›</span></button>
-                  <button type="button" class="page-item" @click="openCollection('/favorites')"><span>收藏夹</span><span>›</span></button>
-                  <button type="button" class="page-item" @click="openCollection('/known')"><span>熟词本</span><span>›</span></button>
-                  <button type="button" class="page-item subtle" @click="closeBook"><span>换一本书</span><span>↩</span></button>
+                  <button type="button" class="page-item" @click="openWords(openedBook)"><span>查看全部单词</span><ArrowRight :size="14" :stroke-width="1.7" /></button>
+                  <button type="button" class="page-item" @click="openCollection('/favorites')"><span>收藏夹</span><ArrowRight :size="14" :stroke-width="1.7" /></button>
+                  <button type="button" class="page-item" @click="openCollection('/known')"><span>熟词本</span><ArrowRight :size="14" :stroke-width="1.7" /></button>
+                  <button type="button" class="page-item subtle" @click="closeBook"><span>换一本书</span><RotateCcw :size="14" :stroke-width="1.7" /></button>
                 </div>
                 <div class="page-foot">记忆不是冲刺，是一盏一盏亮起来的灯。</div>
               </section>
@@ -320,12 +334,13 @@ onBeforeUnmount(() => {
 .streak { display: inline-flex; align-items: baseline; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; background: var(--surface); color: var(--muted); }
 .streak b { font-family: ui-monospace, monospace; font-size: 16px; color: var(--accent); font-weight: 600; }
 .streak span { font-size: 10px; }
-.notice { margin-bottom: 14px; padding: 15px 17px 14px; background: rgba(180, 67, 47, .045); border: 1px solid rgba(180, 67, 47, .18); border-radius: 16px; }
-.notice-head { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--accent); letter-spacing: .1em; }
-.notice-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
-.notice-time { margin-left: auto; font-family: ui-monospace, monospace; font-size: 8px; color: #a1988a; letter-spacing: 0; }
-.notice h3 { font-size: 18px; font-weight: 500; margin: 7px 0 4px; }
-.notice p { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 0; white-space: pre-wrap; }
+.notice { margin-bottom: 14px; padding: 0 14px; background: rgba(180, 67, 47, .035); border: 1px solid rgba(180, 67, 47, .16); border-radius: 10px; }
+.notice summary { display: flex; align-items: center; gap: 8px; padding: 11px 0; cursor: pointer; list-style: none; }
+.notice summary::-webkit-details-marker { display: none; }
+.notice-label { color: var(--accent); font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .1em; }
+.notice summary b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
+.notice-time { margin-left: auto; flex: none; font-family: ui-monospace, monospace; font-size: 8px; color: var(--muted); }
+.notice p { margin: 0 0 12px; padding-top: 10px; border-top: 1px solid rgba(180,67,47,.12); font-size: 11px; line-height: 1.7; color: var(--muted); white-space: pre-wrap; }
 .skeleton { color: var(--muted); font-size: 13px; }
 .library-card { padding: 18px 20px 16px; overflow: hidden; }
 .library-head { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
@@ -467,7 +482,7 @@ onBeforeUnmount(() => {
 @media (max-width: 760px) {
   .shelf-hero h1 { font-size: 32px; }
   .library-card { padding: 16px 14px 14px; }
-  .library-head { display: block; line-height: 1.8; }
+  .library-head { display: flex; justify-content: space-between; gap: 8px; line-height: 1.4; font-size: 8px; }
   .spine-row { gap: 9px; padding: 0 4px; min-height: 205px; }
   .book-spine { width: 38px; }
   .selected-line { align-items: flex-end; }

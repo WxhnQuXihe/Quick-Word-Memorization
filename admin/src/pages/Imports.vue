@@ -96,7 +96,7 @@ onMounted(load)
 .page { display: flex; flex-direction: column; gap: 16px; }
 .toolbar { display: flex; align-items: center; gap: 10px; }
 .hint { font-size: 11px; color: var(--muted); }
-.drop { border: 1px dashed #39434d; background: var(--panel); padding: 34px; text-align: center; cursor: pointer; }
+.drop { border: 1px dashed var(--line); background: var(--panel); padding: 34px; text-align: center; cursor: pointer; }
 .drop:hover { border-color: var(--accent); }
 .drop.busy { opacity: .7; pointer-events: none; }
 .drop-icon { width: 38px; height: 38px; border: 1px solid var(--line); display: grid; place-items: center; margin: 0 auto 12px; color: var(--accent); font-size: 18px; }
@@ -106,18 +106,18 @@ onMounted(load)
 .result b { display: block; font-size: 10px; color: var(--muted); font-weight: 400; margin-bottom: 4px; }
 .result span { font-family: var(--mono); font-size: 16px; }
 .ok { color: var(--accent); }
-.bad { color: #e07a5f; }
-.errors { margin-left: auto; max-width: 50%; max-height: 80px; overflow: auto; font-size: 10px; color: #e07a5f; line-height: 1.6; }
+.bad { color: var(--accent); }
+.errors { margin-left: auto; max-width: 50%; max-height: 80px; overflow: auto; font-size: 10px; color: var(--accent); line-height: 1.6; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .head { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .head h2 { font-size: 12px; margin: 0; font-weight: 600; }
 .head span { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--muted); }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 9px; letter-spacing: .1em; color: var(--muted); font-weight: 500; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-td { padding: 12px 16px; font-size: 11px; border-bottom: 1px solid #14191e; }
+td { padding: 12px 16px; font-size: 11px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: 0; }
 .mono { font-family: var(--mono); font-size: 10px; color: var(--muted); }
 .pill { font-size: 10px; color: var(--accent); }
-.pill.bad { color: #e07a5f; }
+.pill.bad { color: var(--accent); }
 .empty { text-align: center; color: var(--muted); padding: 34px; }
 </style>

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { ArrowRight } from 'lucide-vue-next'
 import { adminLogin } from '../api/admin'
 import { useAuthStore } from '../stores/auth'
 
@@ -29,54 +30,64 @@ async function submit() {
 
 <template>
   <div class="login-page">
-    <div class="grid"></div>
-    <div class="login-card">
-      <div class="mark">S</div>
-      <div class="eyebrow">SHORTHAND / ADMIN</div>
-      <h1>控制台登录</h1>
-      <p>单管理员入口 · 仅限本人使用</p>
-      <form @submit.prevent="submit">
-        <label>账号</label>
-        <el-input v-model="username" placeholder="admin" size="large" />
-        <label>密码</label>
-        <el-input v-model="password" type="password" show-password placeholder="请输入密码" size="large" @keyup.enter="submit" />
-        <el-button type="primary" size="large" :loading="loading" class="submit" @click="submit">进入控制台</el-button>
-      </form>
-      <div class="foot"><span class="dot"></span> SYSTEM ONLINE · 47.95.66.191</div>
-    </div>
+    <section class="intro">
+      <div class="intro-top">
+        <span class="seal serif">神</span>
+        <span class="intro-kicker">SHORTHAND / ADMIN</span>
+      </div>
+      <div class="intro-copy">
+        <h1 class="serif">把每一本书，<br />放回它该在的位置。</h1>
+        <p>词书、词条、导入与反馈。这里只处理必要的事。</p>
+      </div>
+      <div class="intro-foot">内部管理台 · 仅限本人使用</div>
+    </section>
+
+    <section class="form-side">
+      <div class="login-card">
+        <div class="card-head">
+          <span class="card-index">01 / 管理入口</span>
+          <h2 class="serif">回到书桌</h2>
+          <p>使用管理员账号继续。</p>
+        </div>
+        <form @submit.prevent="submit">
+          <label for="admin-user">账号</label>
+          <el-input id="admin-user" v-model="username" placeholder="admin" size="large" />
+          <label for="admin-pass">密码</label>
+          <el-input id="admin-pass" v-model="password" type="password" show-password placeholder="请输入密码" size="large" @keyup.enter="submit" />
+          <el-button type="primary" size="large" :loading="loading" class="submit" @click="submit">
+            进入书桌 <ArrowRight :size="16" />
+          </el-button>
+        </form>
+        <div class="foot">神也背单词 · Shorthand</div>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.login-page {
-  min-height: 100vh; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 35%, #11161b 0%, #08090b 62%);
-  position: relative; overflow: hidden;
+.login-page { min-height: 100vh; display: grid; grid-template-columns: 1.1fr .9fr; background: var(--bg); }
+.intro { min-height: 100vh; padding: 42px clamp(30px, 6vw, 88px); display: flex; flex-direction: column; justify-content: space-between; background: var(--panel); border-right: 1px solid var(--line); }
+.intro-top { display: flex; align-items: center; gap: 12px; }
+.seal { width: 38px; height: 38px; display: grid; place-items: center; background: var(--accent); color: #fffdf8; font-size: 22px; }
+.intro-kicker { color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+.intro-copy { max-width: 580px; }
+.intro-copy h1 { margin: 0; font-size: clamp(38px, 5vw, 72px); line-height: 1.25; font-weight: 500; letter-spacing: -.06em; }
+.intro-copy p { max-width: 360px; margin: 24px 0 0; color: var(--muted); font-size: 14px; }
+.intro-foot { color: var(--muted); font-size: 10px; letter-spacing: .06em; }
+.form-side { display: grid; place-items: center; padding: 30px 20px; }
+.login-card { width: min(390px, 100%); }
+.card-head { margin-bottom: 32px; }
+.card-index { color: var(--muted); font-size: 10px; letter-spacing: .06em; }
+.card-head h2 { margin: 10px 0 6px; font-size: 32px; font-weight: 500; letter-spacing: -.05em; }
+.card-head p { margin: 0; color: var(--muted); font-size: 13px; }
+label { display: block; margin: 17px 0 7px; color: var(--muted); font-size: 11px; }
+.submit { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; margin-top: 26px; }
+.foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+@media (max-width: 780px) {
+  .login-page { grid-template-columns: 1fr; }
+  .intro { min-height: 38vh; padding: 28px 22px 26px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .intro-copy h1 { font-size: 38px; }
+  .intro-copy p, .intro-foot { display: none; }
+  .form-side { padding: 32px 22px 60px; }
 }
-.grid {
-  position: absolute; inset: 0;
-  background-image: linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px),
-                    linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 70%);
-}
-.login-card {
-  position: relative; width: min(380px, calc(100vw - 40px));
-  border: 1px solid var(--line); background: rgba(13, 16, 19, .88);
-  padding: 34px 32px 26px; backdrop-filter: blur(16px);
-  box-shadow: 0 30px 80px rgba(0,0,0,.45);
-}
-.mark {
-  width: 46px; height: 46px; border-radius: 13px; background: var(--accent);
-  color: #060806; display: grid; place-items: center;
-  font-weight: 800; font-size: 20px; margin-bottom: 24px;
-  box-shadow: 0 0 30px rgba(200,245,96,.18);
-}
-.eyebrow { font-family: var(--mono); font-size: 9px; letter-spacing: .2em; color: var(--muted); }
-h1 { font-size: 26px; margin: 8px 0 6px; letter-spacing: -.04em; font-weight: 600; }
-p { font-size: 12px; color: var(--muted); margin: 0 0 26px; }
-label { display: block; font-size: 10px; color: var(--muted); margin: 14px 0 7px; letter-spacing: .05em; }
-.submit { width: 100%; margin-top: 22px; }
-.foot { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 9px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
-.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 </style>

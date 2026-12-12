@@ -1,23 +1,26 @@
 :root {
-  --paper: #f5f1e8;
+  --paper: #f7f4ee;
   --surface: #fffdf8;
-  --ink: #1a1713;
-  --muted: #7a7266;
-  --line: #e2dacb;
-  --accent: #b4432f;
-  --star: #c98a2e;
-  --ok: #2f6b4f;
-  --van-primary-color: #b4432f;
-  --van-text-color: #1a1713;
-  --van-background: #f5f1e8;
+  --ink: #1f1b16;
+  --muted: #736b5f;
+  --line: rgba(31, 27, 22, .14);
+  --accent: #a6402d;
+  --star: #a56a28;
+  --ok: #35634a;
+  --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --van-primary-color: #a6402d;
+  --van-text-color: #1f1b16;
+  --van-background: #f7f4ee;
   --van-background-2: #fffdf8;
-  --van-border-color: #e2dacb;
+  --van-border-color: rgba(31, 27, 22, .14);
   --van-tabbar-background: #fffdf8;
-  --van-tabbar-item-text-color: #8a8177;
-  --van-tabbar-item-active-color: #b4432f;
-  --van-button-primary-background: #b4432f;
-  --van-button-primary-border-color: #b4432f;
-  --van-field-label-color: #7a7266;
+  --van-tabbar-item-text-color: #736b5f;
+  --van-tabbar-item-active-color: #a6402d;
+  --van-button-primary-background: #a6402d;
+  --van-button-primary-border-color: #a6402d;
+  --van-field-label-color: #736b5f;
 }
 
 * { box-sizing: border-box; }
@@ -26,8 +29,11 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 button { font: inherit; }
 a { color: inherit; text-decoration: none; }
@@ -43,7 +49,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .serif {
-  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--font-serif);
 }
 .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
 
@@ -77,3 +83,6 @@ a { color: inherit; text-decoration: none; }
   font-size: 13px;
   padding: 40px 20px;
 }
+
+/* Shared quiet-paper geometry for legacy page shells. */
+.word-card, .notice, .form, .pager, .modal, .shelf-page .library-card { border-radius: 10px !important; }

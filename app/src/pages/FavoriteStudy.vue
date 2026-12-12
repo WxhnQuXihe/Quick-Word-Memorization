@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { ArrowLeft, Star } from 'lucide-vue-next'
 import { listFavorites, removeFavorite } from '../api/app'
 import PhoneticText from '../components/PhoneticText.vue'
 
@@ -70,7 +71,7 @@ onMounted(load)
 <template>
   <div class="page fav-study">
     <header class="topbar">
-      <button class="back" @click="showExit = true">‹</button>
+      <button class="back" aria-label="离开学习" @click="showExit = true"><ArrowLeft :size="19" :stroke-width="1.8" /></button>
       <div class="title"><b>背收藏夹</b><span v-if="rows.length">第 {{ page }} / {{ pages }} 组 · 本组 {{ cards.length }} 词</span></div>
       <div class="meta">收藏夹</div>
     </header>
@@ -78,7 +79,7 @@ onMounted(load)
 
     <div v-if="loading" class="card loading">正在翻收藏夹…</div>
     <div v-else-if="!rows.length" class="card empty-card">
-      <div class="empty-mark">☆</div><h2 class="serif">收藏夹是空的</h2><p>先在背单词时点星标，收藏的词会自动汇到这里。</p>
+      <div class="empty-mark"><Star :size="21" :stroke-width="1.7" /></div><h2 class="serif">收藏夹是空的</h2><p>先在背单词时点星标，收藏的词会自动汇到这里。</p>
       <van-button type="primary" round @click="router.replace('/shelf')">去背单词</van-button>
     </div>
 

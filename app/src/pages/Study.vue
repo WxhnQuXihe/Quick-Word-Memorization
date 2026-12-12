@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { ArrowLeft, ArrowRight, Check, Star, Volume2 } from 'lucide-vue-next'
 import { currentGroup, markKnown, nextGroup, passWord, toggleFavorite } from '../api/app'
 import { resolveAssetUrl } from '../api/http'
 import PhoneticText from '../components/PhoneticText.vue'
@@ -153,7 +154,7 @@ onMounted(load)
 <template>
   <div class="page study">
     <header class="topbar">
-      <button class="back" @click="showExit = true">‹</button>
+      <button class="back" aria-label="返回书架" @click="showExit = true"><ArrowLeft :size="19" :stroke-width="1.8" /></button>
       <div class="title"><b>{{ bookName }}</b><span v-if="group">第 {{ group.groupNo }} 组 · 本组 {{ group.wordCount }} 词</span></div>
       <div class="meta">{{ group?.roundNo ? `第 ${group.roundNo} 轮` : '' }}</div>
     </header>
@@ -162,7 +163,7 @@ onMounted(load)
     <div v-if="loading" class="card loading">正在取词…</div>
 
     <div v-else-if="group?.finished || !cards.length" class="card done">
-      <div class="done-mark">✓</div>
+      <div class="done-mark"><Check :size="24" :stroke-width="2" /></div>
       <h2 class="serif">这本书已经全部标熟了</h2>
       <p>去换一本，或者回主页看看。</p>
       <van-button type="primary" round @click="router.replace('/shelf')">回主页</van-button>
@@ -173,9 +174,9 @@ onMounted(load)
         <div class="card-top">
           <span class="index">{{ String(index + 1).padStart(2, '0') }}</span>
           <div class="actions">
-            <button @click.stop="mark(card, index)">✓ <span>标熟</span></button>
-            <button @click.stop="pass(card, index)">→ <span>先过</span></button>
-            <button :class="{ on: card.favorite }" @click.stop="fav(card)">☆ <span>{{ card.favorite ? '已收藏' : '收藏' }}</span></button>
+            <button @click.stop="mark(card, index)"><Check :size="13" :stroke-width="2" /> <span>标熟</span></button>
+            <button @click.stop="pass(card, index)"><ArrowRight :size="13" :stroke-width="2" /> <span>先过</span></button>
+            <button :class="{ on: card.favorite }" @click.stop="fav(card)"><Star :size="13" :stroke-width="1.8" :fill="card.favorite ? 'currentColor' : 'none'" /> <span>{{ card.favorite ? '已收藏' : '收藏' }}</span></button>
           </div>
         </div>
         <div class="word-zone" @click="card.wordHidden = !card.wordHidden">
@@ -183,7 +184,7 @@ onMounted(load)
             <div class="word-line">
               <div class="word serif">{{ card.word }}</div>
               <button v-if="card.audioUrl" class="speaker" aria-label="播放读音" @click.stop="playAudio(card)">
-                <van-icon name="volume-o" :size="18" />
+                <Volume2 :size="17" :stroke-width="1.8" />
               </button>
             </div>
             <PhoneticText class="phonetic" :uk="card.phoneticUk" :us="card.phoneticUs" />
@@ -236,12 +237,12 @@ onMounted(load)
 
     <div v-if="showExit" class="overlay">
       <div class="modal">
-        <div class="kicker">先别走</div>
-        <h2 class="serif">要耍起了吗？</h2>
-        <p>这一组还没背完，确定现在就走？</p>
+        <div class="kicker">离开这一组</div>
+        <h2 class="serif">现在回去吗？</h2>
+        <p>这一组还没背完。已学过的词会保留，下次可以从当前组继续。</p>
         <div class="modal-actions">
-          <button class="ghost" @click="showExit = false">我才没有想耍起</button>
-          <button class="danger" @click="confirmExit">不说了先耍起</button>
+          <button class="ghost" @click="showExit = false">继续背</button>
+          <button class="danger" @click="confirmExit">回书架</button>
         </div>
       </div>
     </div>
@@ -252,7 +253,7 @@ onMounted(load)
 .study { padding-bottom: 150px; }
 .loading { color: var(--muted); font-size: 13px; }
 .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.word-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px 16px; transition: background .25s; }
+.word-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 16px; transition: background .25s; }
 .word-card.flash { animation: flash .55s ease; }
 @keyframes flash { 0% { background: #efe2cf; } 100% { background: var(--surface); } }
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
@@ -270,9 +271,9 @@ onMounted(load)
 .sense { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: start; }
 .pos { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-style: italic; font-size: 13px; color: var(--accent); line-height: 1.75; white-space: nowrap; }
 .def { font-size: 14px; line-height: 1.7; }
-.hidden-slot { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; }
+.hidden-slot { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); font-size: 12px; }
 .meaning-zone .hidden-slot { min-height: 38px; }
-.all-senses { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 11px; border: 1px solid rgba(180, 67, 47, .18); border-radius: 999px; background: rgba(180, 67, 47, .04); color: var(--accent); font-size: 11px; line-height: 1; -webkit-tap-highlight-color: transparent; }
+.all-senses { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 11px; border: 1px solid rgba(180, 67, 47, .18); border-radius: 4px; background: rgba(180, 67, 47, .04); color: var(--accent); font-size: 11px; line-height: 1; -webkit-tap-highlight-color: transparent; }
 .all-senses span { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: rgba(180, 67, 47, .1); font-size: 10px; font-variant-numeric: tabular-nums; }
 .all-senses-popup { background: var(--surface) !important; }
 .all-senses-panel { max-height: 78vh; overflow-y: auto; padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); }
@@ -288,14 +289,14 @@ onMounted(load)
 .done-mark { width: 52px; height: 52px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; margin: 0 auto 14px; font-size: 22px; }
 .done h2 { font-size: 24px; margin: 0 0 6px; font-weight: 500; }
 .done p { font-size: 12px; color: var(--muted); margin: 0 0 18px; }
-.bottom { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(720px, calc(100% - 28px)); display: flex; align-items: center; gap: 8px; background: rgba(255, 253, 248, .9); backdrop-filter: blur(18px); border: 1px solid var(--line); border-radius: 999px; padding: 7px; box-shadow: 0 12px 40px rgba(50, 35, 20, .12); z-index: 60; }
+.bottom { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(720px, calc(100% - 28px)); display: flex; align-items: center; gap: 8px; background: rgba(255, 253, 248, .9); backdrop-filter: blur(18px); border: 1px solid var(--line); border-radius: 10px; padding: 7px; box-shadow: 0 12px 40px rgba(50, 35, 20, .12); z-index: 60; }
 .hide-actions { display: flex; gap: 2px; flex: 1; }
-.hide-actions button { border: 0; background: transparent; border-radius: 999px; padding: 10px 12px; font-size: 12px; color: var(--ink); white-space: nowrap; }
-.next { border: 0; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; padding: 11px 18px; min-width: 118px; font-size: 13px; }
+.hide-actions button { border: 0; background: transparent; border-radius: 6px; padding: 10px 12px; font-size: 12px; color: var(--ink); white-space: nowrap; }
+.next { border: 0; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; padding: 11px 18px; min-width: 118px; font-size: 13px; }
 .next.armed { background: #7b2d21; animation: pulse .7s infinite alternate; }
 @keyframes pulse { from { opacity: .75; } to { opacity: 1; } }
 .overlay { position: fixed; inset: 0; background: rgba(15, 12, 8, .5); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 20px; z-index: 200; }
-.modal { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 26px; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
+.modal { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 26px; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
 .kicker { font-size: 11px; letter-spacing: .18em; color: var(--accent); font-weight: 700; }
 .modal h2 { font-size: 30px; margin: 8px 0 6px; font-weight: 500; }
 .modal p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--muted); }

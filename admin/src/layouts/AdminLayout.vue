@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Grid, Collection, Document, Upload, User, ChatDotRound, Bell } from '@element-plus/icons-vue'
+import { LayoutDashboard, Megaphone, LibraryBig, FileText, Upload, Users, MessageSquare, KeyRound, LogOut } from 'lucide-vue-next'
 import { ElMessage } from 'element-plus'
 import { changeAdminPassword } from '../api/admin'
 import { useAuthStore } from '../stores/auth'
@@ -15,13 +15,13 @@ const newPwd = ref('')
 const saving = ref(false)
 
 const menus = [
-  { name: 'dashboard', label: '总览', icon: Grid, path: '/' },
-  { name: 'announcements', label: '公告', icon: Bell, path: '/announcements' },
-  { name: 'wordbooks', label: '词书', icon: Collection, path: '/wordbooks' },
-  { name: 'words', label: '词条', icon: Document, path: '/words' },
+  { name: 'dashboard', label: '总览', icon: LayoutDashboard, path: '/' },
+  { name: 'announcements', label: '公告', icon: Megaphone, path: '/announcements' },
+  { name: 'wordbooks', label: '词书', icon: LibraryBig, path: '/wordbooks' },
+  { name: 'words', label: '词条', icon: FileText, path: '/words' },
   { name: 'imports', label: '导入', icon: Upload, path: '/imports' },
-  { name: 'users', label: '用户', icon: User, path: '/users' },
-  { name: 'feedback', label: '反馈', icon: ChatDotRound, path: '/feedback' }
+  { name: 'users', label: '用户', icon: Users, path: '/users' },
+  { name: 'feedback', label: '反馈', icon: MessageSquare, path: '/feedback' }
 ]
 
 const title = computed(() => (route.meta.title as string) || '总览')
@@ -50,37 +50,44 @@ async function savePassword() {
 <template>
   <div class="shell">
     <aside class="rail">
-      <div class="logo">S</div>
-      <nav class="nav">
+      <div class="brand">
+        <div class="brand-mark serif">神</div>
+        <div class="brand-copy">
+          <b>神也背单词</b>
+          <span>书桌 / ADMIN</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="后台导航">
         <button
           v-for="m in menus"
           :key="m.name"
+          type="button"
           :class="{ active: route.name === m.name }"
-          :title="m.label"
           @click="go(m.path)"
         >
-          <el-icon :size="18"><component :is="m.icon" /></el-icon>
+          <component :is="m.icon" :size="17" :stroke-width="1.7" />
+          <span>{{ m.label }}</span>
         </button>
       </nav>
-      <div class="rail-bottom">
-        <span class="dot"></span>
-        <span class="ver">v0.1</span>
+      <div class="rail-foot">
+        <span>SHORTHAND</span>
+        <span>内部管理 / 仅限本人</span>
       </div>
     </aside>
 
     <main class="main">
       <header class="top">
-        <div>
-          <div class="eyebrow">SHORTHAND / CONTROL</div>
-          <h1>{{ title }}</h1>
+        <div class="heading">
+          <div class="eyebrow">书桌 · 管理</div>
+          <h1 class="serif">{{ title }}</h1>
         </div>
-        <div class="status"><span class="dot"></span> ADMIN CONSOLE</div>
+        <div class="status"><span class="dot"></span> 服务运行中</div>
         <el-dropdown trigger="click">
-          <span class="avatar">{{ auth.name.slice(0, 2).toUpperCase() }}</span>
+          <button class="avatar" type="button" aria-label="管理员菜单">{{ (auth.name || '管').toLowerCase() === 'admin' ? '管' : (auth.name || '管').slice(0, 1) }}</button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="pwdDialog = true">修改密码</el-dropdown-item>
-              <el-dropdown-item divided @click="logout">退出登录</el-dropdown-item>
+              <el-dropdown-item @click="pwdDialog = true"><KeyRound :size="14" /> 修改密码</el-dropdown-item>
+              <el-dropdown-item divided @click="logout"><LogOut :size="14" /> 退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -99,43 +106,44 @@ async function savePassword() {
 </template>
 
 <style scoped>
-.shell { display: grid; grid-template-columns: 76px 1fr; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
 .rail {
-  position: sticky; top: 0; height: 100vh;
-  border-right: 1px solid var(--line);
-  display: flex; flex-direction: column; align-items: center;
-  padding: 18px 0; background: rgba(8, 9, 11, .86);
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+  padding: 22px 16px 18px; background: var(--panel); border-right: 1px solid var(--line);
 }
-.logo {
-  width: 40px; height: 40px; border-radius: 12px;
-  background: var(--accent); color: #060806;
-  display: grid; place-items: center; font-weight: 800; font-size: 18px;
-  box-shadow: 0 0 24px rgba(200, 245, 96, .16);
-}
-.nav { display: flex; flex-direction: column; gap: 6px; margin-top: 34px; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 20px; border-bottom: 1px solid var(--line); }
+.brand-mark { width: 36px; height: 36px; display: grid; place-items: center; background: var(--accent); color: #fffdf8; font-size: 21px; }
+.brand-copy b { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
+.brand-copy span { display: block; margin-top: 1px; color: var(--muted); font-size: 9px; letter-spacing: .08em; }
+.nav { display: flex; flex-direction: column; gap: 2px; margin-top: 18px; }
 .nav button {
-  width: 46px; height: 44px; border: 0; border-radius: 12px;
-  background: transparent; color: var(--muted); cursor: pointer;
-  display: grid; place-items: center; transition: background .18s, color .18s;
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--muted); text-align: left; cursor: pointer;
+  transition: color .18s var(--ease, ease), background .18s var(--ease, ease);
 }
-.nav button:hover { background: #14191f; color: var(--ink); }
-.nav button.active { background: rgba(200, 245, 96, .1); color: var(--accent); }
-.rail-bottom { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.rail-bottom .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-.rail-bottom .ver { writing-mode: vertical-rl; font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .16em; }
-.main { padding: 24px 34px 40px; min-width: 0; }
-.top { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
-.eyebrow { font-family: var(--mono); font-size: 9px; letter-spacing: .2em; color: var(--muted); margin-bottom: 4px; }
-h1 { margin: 0; font-size: 24px; line-height: 1; font-weight: 600; letter-spacing: -.03em; }
-.status {
-  margin-left: auto; display: flex; align-items: center; gap: 7px;
-  border: 1px solid var(--line); border-radius: 999px; padding: 8px 11px;
-  font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: var(--muted);
-}
-.status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 9px var(--accent); }
+.nav button:hover { background: var(--panel-2); color: var(--ink); }
+.nav button.active { background: #f2e5df; color: var(--accent); font-weight: 600; }
+.rail-foot { margin-top: auto; padding: 16px 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; line-height: 1.8; letter-spacing: .06em; }
+.rail-foot span { display: block; }
+.main { min-width: 0; padding: 28px clamp(20px, 3.5vw, 50px) 56px; background: var(--bg); }
+.top { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 26px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.heading { flex: 1; min-width: 0; }
+.eyebrow { color: var(--muted); font-size: 10px; letter-spacing: .08em; margin-bottom: 4px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 500; letter-spacing: -.04em; }
+.status { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+.status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok, #35634a); }
 .avatar {
-  width: 34px; height: 34px; border-radius: 50%; background: #1a2027;
-  border: 1px solid #2a333d; display: grid; place-items: center;
-  font-size: 10px; font-weight: 600; color: var(--accent); cursor: pointer;
+  width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2);
+  color: var(--accent); font-size: 15px; cursor: pointer;
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  .rail { position: static; height: auto; padding: 14px 16px; }
+  .brand { padding-bottom: 12px; }
+  .nav { flex-direction: row; overflow-x: auto; margin-top: 12px; gap: 4px; }
+  .nav button { width: auto; flex: none; height: 34px; padding: 0 9px; }
+  .nav button span { font-size: 12px; }
+  .rail-foot { display: none; }
+  .main { padding: 20px 16px 40px; }
 }
 </style>

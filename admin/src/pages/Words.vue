@@ -153,11 +153,11 @@ onMounted(load)
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-height: 100px; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 9px; letter-spacing: .1em; color: var(--muted); font-weight: 500; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid #14191e; vertical-align: top; }
+td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: #10151a; }
+tbody tr:hover { background: #fbf6ec; }
 .mono { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-.meaning { color: #b9c2cc; max-width: 460px; }
+.meaning { color: var(--muted); max-width: 460px; }
 .audio-cell { min-width: 190px; }
 .audio { width: 150px; height: 30px; display: block; margin-bottom: 2px; }
 .line { display: block; line-height: 1.6; }

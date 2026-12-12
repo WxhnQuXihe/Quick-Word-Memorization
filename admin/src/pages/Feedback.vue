@@ -68,13 +68,13 @@ onMounted(load)
 .head { display: flex; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .head h2 { font-size: 12px; margin: 0; font-weight: 600; }
 .head span { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--muted); }
-.row { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-bottom: 1px solid #14191e; }
+.row { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-bottom: 1px solid var(--line); }
 .row:last-child { border-bottom: 0; }
-.avatar { width: 30px; height: 30px; border-radius: 50%; background: #1a2027; border: 1px solid #2a333d; display: grid; place-items: center; font-size: 10px; color: var(--accent); }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 10px; color: var(--accent); }
 .body { flex: 1; }
 .body b { font-size: 11px; font-weight: 500; }
 .uid { display: inline-block; margin-left: 6px; font-family: var(--mono); font-size: 9px; color: var(--muted); }
-.body p { margin: 5px 0; font-size: 12px; color: #b9c2cc; }
+.body p { margin: 5px 0; font-size: 12px; color: var(--muted); }
 .body span { font-family: var(--mono); font-size: 9px; color: var(--muted); }
 .reply { margin-top: 7px; font-size: 11px; color: var(--accent); }
 .content { font-size: 12px; color: var(--muted); line-height: 1.7; margin: 0 0 12px; }

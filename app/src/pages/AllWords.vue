@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 import { getBookWord, listBookWords } from '../api/app'
 import PhoneticText from '../components/PhoneticText.vue'
 
@@ -110,7 +111,7 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer))
           <b class="serif">{{ item.word }}</b>
           <PhoneticText :uk="item.phoneticUk" :us="item.phoneticUs" small />
         </span>
-        <span class="word-open">释义 <i>›</i></span>
+        <span class="word-open">释义 <ArrowRight :size="14" :stroke-width="1.8" /></span>
       </button>
     </div>
 

@@ -118,12 +118,12 @@ onMounted(load)
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-height: 120px; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 9px; letter-spacing: .1em; color: var(--muted); font-weight: 500; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-td { padding: 13px 16px; font-size: 12px; border-bottom: 1px solid #14191e; }
+td { padding: 13px 16px; font-size: 12px; border-bottom: 1px solid var(--line); }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: #10151a; }
+tbody tr:hover { background: #fbf6ec; }
 .mono { font-family: var(--mono); font-size: 10px; color: var(--muted); }
 .pill { font-size: 10px; color: var(--accent); }
-.pill.off { color: #e07a5f; }
+.pill.off { color: var(--accent); }
 .right { text-align: right; }
 .empty { text-align: center; color: var(--muted); font-size: 12px; padding: 40px; }
 </style>

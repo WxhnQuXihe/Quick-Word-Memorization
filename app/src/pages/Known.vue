@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { ArrowLeft, Check } from 'lucide-vue-next'
 import { listKnown, removeKnown } from '../api/app'
 import PhoneticText from '../components/PhoneticText.vue'
 
@@ -55,12 +56,12 @@ onMounted(load)
 <template>
   <div class="page list-page">
     <header class="topbar">
-      <button class="back" @click="router.back()">‹</button>
+      <button class="back" aria-label="返回" @click="router.back()"><ArrowLeft :size="19" :stroke-width="1.8" /></button>
       <div class="title"><b>熟词本</b><span>标熟是为了以后不再见</span></div>
       <span v-if="total" class="count">{{ total }} 词</span>
     </header>
     <div v-if="loading && !rows.length" class="card loading">正在翻熟词本…</div>
-    <div v-else-if="!rows.length" class="card empty-card"><div class="empty-mark">✓</div><h2 class="serif">还没有熟词</h2><p>背单词时点「标熟」，词就会来这里。</p><van-button type="primary" round @click="router.replace('/shelf')">去背单词</van-button></div>
+    <div v-else-if="!rows.length" class="card empty-card"><div class="empty-mark"><Check :size="21" :stroke-width="2" /></div><h2 class="serif">还没有熟词</h2><p>背单词时点「标熟」，词就会来这里。</p><van-button type="primary" round @click="router.replace('/shelf')">去背单词</van-button></div>
     <div v-else class="list" :class="{ dim: loading }">
       <article v-for="r in rows" :key="r.id" class="item">
         <div class="item-main">
@@ -74,7 +75,7 @@ onMounted(load)
             <div v-if="!r.senses?.length" class="sense-empty">暂无释义</div>
           </div>
         </div>
-        <button class="check" @click.stop="remove(r.id)">✓</button>
+        <button class="check" aria-label="移出熟词本" @click.stop="remove(r.id)"><Check :size="15" :stroke-width="2" /></button>
       </article>
     </div>
     <nav v-if="pageCount > 1" class="pager" aria-label="熟词本翻页">

@@ -2,10 +2,16 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { ArrowUpRight, Github, LockKeyhole, Play, RotateCw } from 'lucide-vue-next'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import PhoneticText from '../components/PhoneticText.vue'
 import { resolveAssetUrl } from '../api/http'
 
+gsap.registerPlugin(ScrollTrigger)
+
 const router = useRouter()
+const root = ref<HTMLElement | null>(null)
 const narrow = ref(false)
 const reduceMotion = ref(false)
 const nextSection = ref<HTMLElement | null>(null)
@@ -32,6 +38,7 @@ const posterSrc = resolveAssetUrl('/media/night-poster.jpg')
 
 let narrowQuery: MediaQueryList | null = null
 let motionQuery: MediaQueryList | null = null
+let gsapContext: ReturnType<typeof gsap.context> | null = null
 
 function syncLayout() {
   narrow.value = narrowQuery?.matches ?? false
@@ -126,6 +133,30 @@ onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   nextTick(() => {
     void tryPlayVideo()
+    if (!reduceMotion.value) {
+      gsapContext = gsap.context(() => {
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+        tl.from('.brand-line', { autoAlpha: 0, y: 10, duration: .35 })
+          .from('.hero-title', { autoAlpha: 0, y: 22, filter: 'blur(7px)', duration: .8 }, '-=.1')
+          .from('.hero-sub', { autoAlpha: 0, y: 10, duration: .4 }, '-=.5')
+          .from('.hero-film', { autoAlpha: 0, y: 18, scale: .975, duration: .7 }, '-=.35')
+          .from('.scroll-cue', { autoAlpha: 0, y: 8, duration: .35 }, '-=.3')
+          .from('.hero-links', { autoAlpha: 0, x: 12, duration: .4 }, '-=.3')
+        gsap.to('.hero-film', {
+          yPercent: 4,
+          ease: 'none',
+          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+        })
+        gsap.from('.word-ticket', {
+          autoAlpha: 0, y: 34, rotate: -1.2, duration: .7,
+          scrollTrigger: { trigger: '.night-stage', start: 'top 82%' }
+        })
+        gsap.from('.stage-copy', {
+          autoAlpha: 0, y: 24, duration: .6,
+          scrollTrigger: { trigger: '.night-stage', start: 'top 82%' }
+        })
+      }, root.value || undefined)
+    }
   })
 })
 
@@ -133,23 +164,24 @@ onBeforeUnmount(() => {
   narrowQuery?.removeEventListener('change', syncLayout)
   motionQuery?.removeEventListener('change', syncLayout)
   window.removeEventListener('keydown', onKeydown)
+  gsapContext?.revert()
 })
 </script>
 
 <template>
-  <div class="landing">
+  <div ref="root" class="landing">
     <section class="hero">
       <a class="corner-github" href="https://github.com/WxhnQuXihe/Quick-Word-Memorization" target="_blank" rel="noopener" aria-label="打开 Shorthand GitHub 仓库">
-        <span class="corner-github-mark">GH</span>
+        <Github :size="15" :stroke-width="1.8" />
         <span>GitHub</span>
-        <span aria-hidden="true">↗</span>
+        <ArrowUpRight :size="12" :stroke-width="1.8" />
       </a>
       <div class="hero-grain" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="brand-line">
           <span class="brand-name">SHORTHAND</span>
           <span class="brand-sep">/</span>
-          <span>NIGHT CHANNEL · 001</span>
+          <span>夜读 001</span>
         </div>
 
         <h1 class="hero-title">神也背单词</h1>
@@ -175,7 +207,7 @@ onBeforeUnmount(() => {
             @canplay="tryPlayVideo"
           ></video>
           <button v-if="!videoPlaying" type="button" class="video-play" :aria-label="videoFailed ? '影像暂不可用，点击重试' : '播放影像'" @click="playHeroVideo">
-            <span class="video-play-icon" aria-hidden="true">{{ videoFailed ? '!' : '▶' }}</span>
+            <Play :size="15" fill="currentColor" />
             <span>{{ videoFailed ? '影像暂不可用，点击重试' : '播放影像' }}</span>
           </button>
           <div class="film-corners" aria-hidden="true"></div>
@@ -191,11 +223,11 @@ onBeforeUnmount(() => {
       <div class="hero-links" aria-label="相关入口">
         <button type="button" class="channel-link" @click="openWiki">
           <span class="channel-label">星河设定集</span>
-          <span class="channel-arrow" aria-hidden="true">↗</span>
+          <ArrowUpRight :size="14" :stroke-width="1.8" />
         </button>
         <button type="button" class="channel-link" @click="askAdmin">
           <span class="channel-label">星河后台</span>
-          <span class="channel-arrow" aria-hidden="true">⌁</span>
+          <LockKeyhole :size="13" :stroke-width="1.8" />
         </button>
       </div>
     </section>
@@ -225,17 +257,6 @@ onBeforeUnmount(() => {
             </button>
             <p class="stage-foot">已有词书 · 随时开始 · 不设每日目标</p>
           </div>
-        </div>
-
-        <div class="channel-links" aria-label="相关入口">
-          <button type="button" class="channel-link" @click="openWiki">
-            <span class="channel-label">星河设定集</span>
-            <span class="channel-arrow" aria-hidden="true">↗</span>
-          </button>
-          <button type="button" class="channel-link" @click="askAdmin">
-            <span class="channel-label">星河后台</span>
-            <span class="channel-arrow" aria-hidden="true">⌁</span>
-          </button>
         </div>
 
         <footer class="landing-footer">
@@ -313,13 +334,13 @@ onBeforeUnmount(() => {
   display: inline-flex; align-items: center; gap: 9px;
   color: rgba(244,239,229,.55);
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-  font-size: 9px; letter-spacing: .18em; text-transform: uppercase;
+  font-size: 10px; letter-spacing: .1em;
 }
 .brand-name { color: #f4efe5; }
 .brand-sep { color: #d5604a; }
 .hero-title {
   margin: 12px 0 8px;
-  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Iowan Old Style", serif;
+  font-family: var(--font-serif);
   font-size: clamp(48px, 9.6vw, 116px);
   font-weight: 500;
   line-height: .98;
@@ -395,7 +416,7 @@ onBeforeUnmount(() => {
 .stage-inner { width: min(1160px, 100%); margin: 0 auto; padding: 72px 24px 54px; }
 .stage-kicker { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 10px; color: var(--muted); font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: .15em; }
 .stage-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 30px 0 34px; }
-.stage-head h2 { margin: 0; font-family: "Songti SC", "STSong", serif; font-size: clamp(28px, 4vw, 47px); font-weight: 500; letter-spacing: -.06em; }
+.stage-head h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(28px, 4vw, 47px); font-weight: 500; letter-spacing: -.06em; }
 .stage-head p { max-width: 330px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
 .stage-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
 .word-ticket {
@@ -412,7 +433,7 @@ onBeforeUnmount(() => {
 .ticket-meaning b { color: var(--accent); font-family: Georgia, serif; font-weight: 400; }
 .ticket-refresh { margin-top: auto; padding-top: 22px; color: var(--accent); font-size: 11px; letter-spacing: .08em; }
 .stage-copy { padding: 24px 0; }
-.stage-note { margin: 0 0 40px; color: #423a31; font-family: "Songti SC", "STSong", serif; font-size: clamp(21px, 2.6vw, 30px); line-height: 1.55; letter-spacing: -.04em; }
+.stage-note { margin: 0 0 40px; color: #423a31; font-family: var(--font-serif); font-size: clamp(21px, 2.6vw, 30px); line-height: 1.55; letter-spacing: -.04em; }
 .primary-cta {
   display: inline-flex; align-items: center; justify-content: space-between; gap: 40px; min-width: 210px; padding: 15px 19px;
   border: 1px solid #17130f; background: #17130f; color: #fffaf0; cursor: pointer; font-size: 13px; letter-spacing: .04em;
@@ -422,10 +443,6 @@ onBeforeUnmount(() => {
 .primary-cta:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-3px); box-shadow: 7px 8px 0 rgba(180,67,47,.34), 0 18px 34px rgba(44,34,24,.2); }
 .primary-cta:active { transform: translateY(2px); box-shadow: 2px 2px 0 rgba(180,67,47,.28); }
 .stage-foot { margin: 18px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .08em; }
-.channel-links { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 70px; }
-.channel-link { display: flex; align-items: center; gap: 14px; min-width: 122px; padding: 11px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; text-align: left; font-size: 11px; }
-.channel-link:hover { color: var(--accent); border-color: var(--accent); }
-.channel-arrow { color: var(--accent); font-size: 13px; }
 .landing-footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); color: #9a9285; font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
 
 .gate-mask { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(8,8,7,.72); backdrop-filter: blur(4px); }
@@ -455,8 +472,6 @@ onBeforeUnmount(() => {
   .word-ticket { min-height: 280px; padding: 22px 22px 20px; }
   .stage-copy { padding-top: 34px; }
   .stage-note { margin-bottom: 26px; }
-  .channel-links { align-items: stretch; margin-top: 42px; }
-  .channel-link { justify-content: space-between; min-width: 0; }
   .landing-footer { display: block; line-height: 1.9; }
   .landing-footer span { display: block; }
 }
