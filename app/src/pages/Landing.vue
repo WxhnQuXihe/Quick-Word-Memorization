@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import PhoneticText from '../components/PhoneticText.vue'
@@ -13,6 +13,9 @@ const showAdminGate = ref(false)
 const adminPass = ref('')
 const flipping = ref(false)
 const wordIndex = ref(0)
+const heroVideo = ref<HTMLVideoElement | null>(null)
+const videoPlaying = ref(false)
+const videoFailed = ref(false)
 
 const words = [
   { word: 'abandon', uk: '/əˈbændən/', us: '/əˈbændən/', pos: 'v.', meaning: '放弃；抛弃；离开' },
@@ -33,6 +36,43 @@ let motionQuery: MediaQueryList | null = null
 function syncLayout() {
   narrow.value = narrowQuery?.matches ?? false
   reduceMotion.value = motionQuery?.matches ?? false
+}
+
+async function tryPlayVideo() {
+  if (reduceMotion.value) return
+  const video = heroVideo.value
+  if (!video) return
+  try {
+    await video.play()
+  } catch {
+    videoPlaying.value = false
+  }
+}
+
+async function playHeroVideo() {
+  const video = heroVideo.value
+  if (!video) return
+  videoFailed.value = false
+  try {
+    await video.play()
+  } catch {
+    videoFailed.value = true
+    videoPlaying.value = false
+  }
+}
+
+function onVideoPlay() {
+  videoPlaying.value = true
+  videoFailed.value = false
+}
+
+function onVideoPause() {
+  videoPlaying.value = false
+}
+
+function onVideoError() {
+  videoFailed.value = true
+  videoPlaying.value = false
 }
 
 function nextWord() {
@@ -85,6 +125,9 @@ onMounted(() => {
   narrowQuery.addEventListener('change', syncLayout)
   motionQuery.addEventListener('change', syncLayout)
   window.addEventListener('keydown', onKeydown)
+  nextTick(() => {
+    if (!reduceMotion.value) void tryPlayVideo()
+  })
 })
 
 onBeforeUnmount(() => {
@@ -105,24 +148,31 @@ onBeforeUnmount(() => {
           <span>NIGHT CHANNEL · 001</span>
         </div>
 
-        <h1 class="hero-title">深夜背单词</h1>
+        <h1 class="hero-title">神也背单词</h1>
         <p class="hero-sub">给每一个还醒着的灵魂，一小块安静的记忆。</p>
 
         <div class="hero-film">
           <video
-            v-if="!reduceMotion"
+            ref="heroVideo"
             :key="videoSrc"
             :src="videoSrc"
             :poster="posterSrc"
-            autoplay
+            :autoplay="!reduceMotion"
             muted
             loop
             playsinline
-            preload="metadata"
+            preload="auto"
             class="hero-video"
-            aria-label="深夜频道影像"
+            aria-label="神也背单词深夜频道影像"
+            @play="onVideoPlay"
+            @pause="onVideoPause"
+            @error="onVideoError"
+            @canplay="tryPlayVideo"
           ></video>
-          <div v-else class="hero-poster" :style="{ backgroundImage: `url(${posterSrc})` }" aria-hidden="true"></div>
+          <button v-if="!videoPlaying" type="button" class="video-play" :aria-label="videoFailed ? '影像暂不可用，点击重试' : '播放影像'" @click="playHeroVideo">
+            <span class="video-play-icon" aria-hidden="true">{{ videoFailed ? '!' : '▶' }}</span>
+            <span>{{ videoFailed ? '影像暂不可用，点击重试' : '播放影像' }}</span>
+          </button>
           <div class="film-corners" aria-hidden="true"></div>
         </div>
 
@@ -274,6 +324,15 @@ onBeforeUnmount(() => {
 .hero-video, .hero-poster { width: 100%; height: 100%; display: block; object-fit: cover; }
 .hero-poster { background-position: center; background-size: cover; filter: grayscale(1) contrast(1.12); }
 .hero-video { filter: grayscale(1) contrast(1.08); }
+.video-play {
+  position: absolute; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 10px; padding: 11px 16px;
+  border: 1px solid rgba(244,239,229,.38); background: rgba(8,8,7,.48);
+  color: rgba(244,239,229,.86); cursor: pointer; font-size: 11px; letter-spacing: .1em;
+  backdrop-filter: blur(5px);
+}
+.video-play:hover { border-color: #ffb09d; color: #ffb09d; }
+.video-play-icon { color: #ffb09d; font-size: 12px; }
 .film-corners { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.15), transparent 22%, transparent 75%, rgba(0,0,0,.38)); }
 .film-corners::before, .film-corners::after { content: ''; position: absolute; top: 14px; width: 8px; height: 8px; border-top: 1px solid rgba(255,255,255,.5); }
 .film-corners::before { left: 14px; border-left: 1px solid rgba(255,255,255,.5); }
