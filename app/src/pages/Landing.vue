@@ -339,6 +339,7 @@ onBeforeUnmount(() => {
 @keyframes ticket-flip { 0% { transform: rotateY(0); opacity: 1; } 50% { transform: rotateY(8deg); opacity: .55; } 100% { transform: rotateY(0); opacity: 1; } }
 
 @media (max-width: 760px) {
+  .hero { flex-direction: column; justify-content: center; }
   .hero-inner { padding: 24px 18px 18px; }
   .hero-title { font-size: clamp(47px, 14vw, 72px); }
   .hero-film { width: 100%; height: min(38svh, 300px); margin-top: 16px; }
