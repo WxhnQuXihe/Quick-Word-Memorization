@@ -374,8 +374,12 @@ onBeforeUnmount(() => {
 }
 .scroll-cue:hover { color: #f4efe5; }
 .scroll-seal {
-  display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid rgba(213,96,74,.75); color: #e27862;
-  border-radius: 50%; font-family: "Songti SC", serif; font-size: 13px;
+  display: grid; place-items: center; width: 42px; height: 42px;
+  border: 1px solid rgba(244,239,229,.5); background: #f4efe5; color: #171615;
+  border-radius: 50%; font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+  font-size: 26px; font-weight: 500; line-height: 1;
+  box-shadow: 3px 3px 0 rgba(213,96,74,.18);
+  transform: rotate(-3deg);
 }
 .scroll-line { width: 28px; height: 1px; background: rgba(244,239,229,.28); }
 .hero-links { position: absolute; z-index: 2; top: 50%; right: clamp(20px, 4vw, 56px); transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }

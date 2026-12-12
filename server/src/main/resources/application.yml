@@ -53,6 +53,6 @@ app:
   audio-dir: ${APP_AUDIO_DIR:./data/audio}
   token-secret: ${APP_TOKEN_SECRET:shorthand-dev-secret-change-me}
   token-days: ${APP_TOKEN_DAYS:90}
-  latest-version: ${APP_LATEST_VERSION:0.6.1}
+  latest-version: ${APP_LATEST_VERSION:0.6.2}
   download-url: ${APP_DOWNLOAD_URL:https://github.com/WxhnQuXihe/Quick-Word-Memorization/releases/latest}
-  update-notes: ${APP_UPDATE_NOTES:主页与书架视觉升级：立体书架、翻书动画、视频自动播放；App 直接进书架}
+  update-notes: ${APP_UPDATE_NOTES:主页与书架细节修复：神字印章、合上按钮、单点选书和翻书动画}

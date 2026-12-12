@@ -16,8 +16,6 @@ const loading = ref(true)
 const selectedId = ref<number | null>(null)
 const openedId = ref<number | null>(null)
 const liftedId = ref<number | null>(null)
-const showAdminGate = ref(false)
-const adminPass = ref('')
 
 const todayLabel = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })
 const openedBook = computed(() => books.value.find((book) => book.id === openedId.value) || null)
@@ -28,8 +26,6 @@ const spineColors = ['#3f4c3f', '#6b3c37', '#384b5d', '#675238', '#3e4949']
 let pressTimer: number | undefined
 let longPressed = false
 let ignoreClick = false
-let lastTapId: number | null = null
-let lastTapAt = 0
 
 function descriptionFor(book: any) {
   return (book.description || '一本词书').trim()
@@ -106,20 +102,8 @@ function chooseBook(book: any) {
   selectedId.value = book.id
 }
 
-function onBookClick(book: any, event: PointerEvent) {
+function onBookClick(book: any) {
   if (ignoreClick) return
-  if (event.pointerType === 'touch') {
-    const now = Date.now()
-    if (lastTapId === book.id && now - lastTapAt < 420) {
-      openBook(book)
-      lastTapId = null
-      return
-    }
-    lastTapId = book.id
-    lastTapAt = now
-    chooseBook(book)
-    return
-  }
   chooseBook(book)
 }
 
@@ -135,7 +119,7 @@ function startPress(book: any, event: PointerEvent) {
     liftedId.value = book.id
     selectedId.value = book.id
     if (navigator.vibrate) navigator.vibrate(10)
-    showToast('再点一次，翻开这本书')
+    showToast('已选中，点「翻开」打开')
   }, 430)
 }
 
@@ -167,28 +151,6 @@ function openCollection(path: string) {
   router.push(path)
 }
 
-function openWiki() {
-  window.open('http://godalsoword.top/wiki/', '_blank', 'noopener')
-}
-
-function askAdmin() {
-  adminPass.value = ''
-  showAdminGate.value = true
-}
-
-function confirmAdmin() {
-  if (adminPass.value.trim() !== 'bgnk') {
-    showToast('通行码不对')
-    return
-  }
-  showAdminGate.value = false
-  window.open('http://godalsoword.top/wiki/admin/login', '_blank', 'noopener')
-}
-
-function closeAdmin() {
-  showAdminGate.value = false
-}
-
 async function checkUpdate() {
   const info = await getAppVersion()
   if (info?.latestVersion && info.latestVersion !== APP_VERSION) {
@@ -204,10 +166,7 @@ async function checkUpdate() {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    if (showAdminGate.value) closeAdmin()
-    else if (openedId.value) closeBook()
-  }
+  if (event.key === 'Escape' && openedId.value) closeBook()
 }
 
 onMounted(async () => {
@@ -249,7 +208,7 @@ onBeforeUnmount(() => {
       <section class="card library-card">
         <div class="library-head">
           <span>你的书架 · {{ books.length }} 本</span>
-          <span>单击抬起 · 双击翻开</span>
+          <span>单击抬起 · 双击或「翻开」</span>
         </div>
         <div v-if="books.length" class="shelf-scene">
           <div class="spine-row">
@@ -261,7 +220,7 @@ onBeforeUnmount(() => {
               :class="{ selected: selectedId === book.id, lifted: liftedId === book.id, current: isCurrent(book) }"
               :style="{ '--spine': spineColor(index), '--spine-height': `${spineHeight(book)}px` }"
               :aria-label="`${book.name}，${descriptionFor(book)}${isCurrent(book) ? '，当前在读' : ''}`"
-              @click="onBookClick(book, $event)"
+              @click="onBookClick(book)"
               @dblclick="onBookDoubleClick(book)"
               @pointerdown="startPress(book, $event)"
               @pointerup="endPress"
@@ -305,31 +264,12 @@ onBeforeUnmount(() => {
       </section>
 
       <p class="shelf-hint">书脊上的字越密，故事越长。别急着读完，今晚只翻一页。</p>
-
-      <div class="channel-links" aria-label="相关入口">
-        <button type="button" class="channel-link" @click="openWiki"><span>星河设定集</span><span aria-hidden="true">↗</span></button>
-        <button type="button" class="channel-link" @click="askAdmin"><span>星河后台</span><span aria-hidden="true">⌁</span></button>
-      </div>
     </template>
-
-    <div v-if="showAdminGate" class="gate-mask" @click.self="closeAdmin">
-      <form class="gate-card" @submit.prevent="confirmAdmin">
-        <p class="gate-kicker">星河后台 / GATE</p>
-        <h3>请输入通行码</h3>
-        <p class="gate-help">这里只给值守的人。</p>
-        <input v-model="adminPass" type="password" placeholder="通行码" autocomplete="current-password" autofocus />
-        <div class="gate-actions">
-          <button type="button" class="gate-cancel" @click="closeAdmin">取消</button>
-          <button type="submit" class="gate-enter">进入后台 ↗</button>
-        </div>
-      </form>
-    </div>
 
     <teleport to="body">
       <transition name="book-open">
         <div v-if="openedBook" class="book-overlay" @click.self="closeBook">
           <article class="book-modal">
-            <button type="button" class="book-close" aria-label="合上书本" @click="closeBook">×</button>
             <div class="book-pages">
               <section class="book-page left-page">
                 <div class="page-top"><span>BOOK / {{ String(openedBook.id).padStart(2, '0') }}</span><span>{{ isCurrent(openedBook) ? 'NOW READING' : 'ON THE SHELF' }}</span></div>
@@ -347,6 +287,7 @@ onBeforeUnmount(() => {
               </section>
 
               <section class="book-page right-page">
+                <button type="button" class="book-close" aria-label="合上书本" @click="closeBook">合上 <span aria-hidden="true">×</span></button>
                 <div class="page-top"><span>目录 / CONTENTS</span><span>01</span></div>
                 <h3 class="serif">{{ isCurrent(openedBook) ? '继续读这一本' : '从这一本开始' }}</h3>
                 <div class="page-actions">
@@ -459,13 +400,15 @@ onBeforeUnmount(() => {
   transform: translateX(-50%); pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(64,48,31,.16) 42%, rgba(255,255,255,.12) 50%, rgba(64,48,31,.16) 58%, transparent);
 }
-.book-close { position: absolute; z-index: 4; top: 13px; right: 15px; width: 32px; height: 32px; border: 1px solid rgba(26,23,19,.18); border-radius: 50%; background: #fbf6eb; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 3px 3px 0 rgba(44,34,24,.12); }
+.book-close { position: absolute; z-index: 4; top: 18px; right: 18px; display: inline-flex; align-items: center; gap: 5px; padding: 7px 9px; border: 1px solid rgba(26,23,19,.18); background: transparent; color: var(--muted); font-size: 9px; letter-spacing: .12em; cursor: pointer; }
+.book-close:hover { color: var(--accent); border-color: var(--accent); }
 .book-pages { display: grid; grid-template-columns: 1fr 1fr; min-height: 470px; position: relative; transform-style: preserve-3d; }
 .book-page { position: relative; display: flex; flex-direction: column; padding: 32px 34px 22px; background: #f7f0e2; }
 .book-page:first-child { box-shadow: inset -22px 0 28px -26px rgba(74,55,35,.4); }
 .book-page + .book-page { border-left: 1px solid #d8cbb7; background: #fbf6eb; box-shadow: inset 22px 0 28px -26px rgba(74,55,35,.32); }
 .book-page::before { content: ''; position: absolute; inset: 12px; border: 1px solid rgba(180,67,47,.12); pointer-events: none; }
 .page-top { display: flex; justify-content: space-between; gap: 12px; color: #978b79; font-family: ui-monospace, monospace; font-size: 8px; letter-spacing: .13em; }
+.right-page .page-top { padding-right: 70px; }
 .page-title { margin: 50px 0 0; }
 .page-seal { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 15px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-family: "Songti SC", serif; font-size: 17px; }
 .page-title h2 { margin: 0 0 8px; font-family: "Songti SC", "STSong", serif; font-size: clamp(28px, 4vw, 44px); font-weight: 500; letter-spacing: -.06em; line-height: 1.1; }
