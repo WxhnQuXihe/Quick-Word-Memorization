@@ -93,7 +93,7 @@ onMounted(async () => { await load(); checkUpdate() })
               <h2 class="serif">{{ home.currentBook.name }}</h2>
               <p>{{ home.learnedCount }} / {{ home.currentBook.wordCount }} 已学 · 第 {{ home.currentBook.currentRoundNo || 1 }} 轮</p>
             </div>
-            <div class="ring" :style="{ background: `conic-gradient(var(--accent) ${percent}%, #eee5d6 0)` }">
+            <div class="ring" :style="{ background: `conic-gradient(var(--accent) ${percent}%, var(--surface-2) 0)` }">
               <div class="ring-in"><b class="serif">{{ percent }}<small>%</small></b></div>
             </div>
           </div>
@@ -151,10 +151,10 @@ onMounted(async () => { await load(); checkUpdate() })
 .streak b { font-family: var(--mono); font-size: 16px; color: var(--accent); font-weight: 600; }
 .streak span { font-size: 10px; }
 .skeleton { color: var(--muted); font-size: 13px; }
-.notice { margin-bottom: 14px; padding: 15px 17px 14px; background: rgba(180, 67, 47, .045); border: 1px solid rgba(180, 67, 47, .18); border-radius: 16px; }
+.notice { margin-bottom: 14px; padding: 15px 17px 14px; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 12px; }
 .notice-head { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--accent); letter-spacing: .1em; }
-.notice-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(180,67,47,.08); }
-.notice-time { margin-left: auto; font-family: var(--mono); font-size: 8px; color: #a1988a; letter-spacing: 0; }
+.notice-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.notice-time { margin-left: auto; font-family: var(--mono); font-size: 8px; color: var(--muted); letter-spacing: 0; }
 .notice h3 { font-size: 19px; font-weight: 500; margin: 7px 0 4px; }
 .notice p { font-size: 12px; line-height: 1.7; color: var(--muted); margin: 0; white-space: pre-wrap; }
 .current { padding: 22px; }
@@ -167,14 +167,14 @@ onMounted(async () => { await load(); checkUpdate() })
 .ring-in { width: 66px; height: 66px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
 .ring-in b { font-size: 18px; color: var(--accent); font-weight: 600; }
 .ring-in small { font-size: 10px; font-weight: 400; }
-.bar { height: 3px; background: #eee5d6; border-radius: 99px; margin: 20px 0 14px; overflow: hidden; }
+.bar { height: 2px; background: var(--surface-2); border-radius: 99px; margin: 20px 0 14px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
 .current-foot { display: flex; align-items: center; justify-content: space-between; }
 .switch { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 6px 0; }
 .switch span { color: var(--accent); margin-left: 2px; }
 .continue { min-width: 142px; }
 .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-.mini { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 15px 16px; text-align: left; display: grid; grid-template-columns: 24px 1fr auto; align-items: center; column-gap: 7px; row-gap: 2px; }
+.mini { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 15px 16px; text-align: left; display: grid; grid-template-columns: 24px 1fr auto; align-items: center; column-gap: 7px; row-gap: 2px; }
 .mini-icon { grid-row: span 2; color: var(--star); font-size: 17px; }
 .mini-label { font-size: 11px; color: var(--muted); }
 .mini b { grid-row: span 2; grid-column: 3; font-family: var(--mono); font-size: 22px; font-weight: 400; }
@@ -187,7 +187,7 @@ onMounted(async () => { await load(); checkUpdate() })
 .drawer-head h3 { margin: 0; font-size: 24px; font-weight: 500; }
 .drawer-head button { margin-left: auto; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
 .drawer-hint { margin: 0 0 10px; color: var(--muted); font-size: 11px; }
-.book-row { width: 100%; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 14px 15px; margin-top: 10px; text-align: left; }
+.book-row { width: 100%; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 14px 15px; margin-top: 10px; text-align: left; }
 .book-row b { display: block; font-size: 14px; font-weight: 600; }
 .book-row span { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
 .book-row .arrow { font-size: 20px; color: var(--muted); }

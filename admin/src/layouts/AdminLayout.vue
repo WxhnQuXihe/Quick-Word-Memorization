@@ -122,7 +122,7 @@ async function savePassword() {
   transition: color .18s var(--ease, ease), background .18s var(--ease, ease);
 }
 .nav button:hover { background: var(--panel-2); color: var(--ink); }
-.nav button.active { background: #f2e5df; color: var(--accent); font-weight: 600; }
+.nav button.active { background: #eef0ff; color: var(--accent); font-weight: 600; }
 .rail-foot { margin-top: auto; padding: 16px 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; line-height: 1.8; letter-spacing: .06em; }
 .rail-foot span { display: block; }
 .main { min-width: 0; padding: 28px clamp(20px, 3.5vw, 50px) 56px; background: var(--bg); }
@@ -131,7 +131,7 @@ async function savePassword() {
 .eyebrow { color: var(--muted); font-size: 10px; letter-spacing: .08em; margin-bottom: 4px; }
 h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 500; letter-spacing: -.04em; }
 .status { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); color: var(--muted); font-size: 10px; }
-.status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok, #35634a); }
+.status .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok, #12b76a); }
 .avatar {
   width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2);
   color: var(--accent); font-size: 15px; cursor: pointer;

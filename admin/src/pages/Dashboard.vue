@@ -122,7 +122,7 @@ table { width: 100%; border-collapse: collapse; }
 th { padding: 10px 16px; border-bottom: 1px solid var(--line); color: var(--muted); text-align: left; font-size: 10px; font-weight: 500; }
 td { padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 12px; }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: #fbf6ec; }
+tbody tr:hover { background: #f8f9fb; }
 .book { display: flex; flex-direction: column; gap: 2px; }
 .book b { font-weight: 500; }
 .book span { color: var(--muted); font-size: 9px; }

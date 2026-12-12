@@ -155,7 +155,7 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 9px; letter-spacing: .1em; color: var(--muted); font-weight: 500; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: #fbf6ec; }
+tbody tr:hover { background: #f8f9fb; }
 .mono { font-family: var(--mono); font-size: 10px; color: var(--muted); }
 .meaning { color: var(--muted); max-width: 460px; }
 .audio-cell { min-width: 190px; }

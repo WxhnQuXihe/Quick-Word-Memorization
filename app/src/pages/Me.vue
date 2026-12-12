@@ -4,9 +4,11 @@ import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { getHome, myFeedback, submitFeedback } from '../api/app'
 import { useAuthStore } from '../stores/auth'
+import { useTheme } from '../composables/useTheme'
 
 const router = useRouter()
 const auth = useAuthStore()
+const { theme, setTheme } = useTheme()
 const home = ref<any>(null)
 const reminder = ref(true)
 const showFeedback = ref(false)
@@ -63,6 +65,14 @@ function logout() {
 
     <van-cell-group inset class="cells">
       <van-cell title="熟词本" :value="`${home?.knownCount || 0} 词`" is-link @click="router.push('/known')" />
+      <van-cell title="阅读主题" center>
+        <template #right-icon>
+          <div class="theme-switch" role="group" aria-label="阅读主题">
+            <button type="button" :class="{ active: theme === 'light' }" @click="setTheme('light')">纸白</button>
+            <button type="button" :class="{ active: theme === 'dark' }" @click="setTheme('dark')">夜航</button>
+          </div>
+        </template>
+      </van-cell>
       <van-cell title="学习提醒" center>
         <template #right-icon>
           <van-switch v-model="reminder" size="20" @change="showToast(reminder ? '已开启提醒' : '已关闭提醒')" />
@@ -94,7 +104,7 @@ function logout() {
 <style scoped>
 .me { padding-top: 24px; }
 .profile { display: flex; align-items: center; gap: 14px; padding: 8px 2px 28px; }
-.avatar { width: 54px; height: 54px; border-radius: 18px; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: "Iowan Old Style", Georgia, serif; font-size: 24px; }
+.avatar { width: 54px; height: 54px; border-radius: 12px; background: var(--accent-strong); color: #fff; display: grid; place-items: center; font-family: var(--font-sans); font-weight: 600; font-size: 22px; }
 .profile h1 { margin: 0 0 3px; font-size: 25px; font-weight: 500; }
 .profile p { margin: 0; font-size: 11px; color: var(--muted); }
 .fav-card { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
@@ -102,9 +112,12 @@ function logout() {
 .fav-card h2 { margin: 8px 0 5px; font-size: 26px; font-weight: 500; }
 .fav-card p { margin: 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
 .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
-.cells { margin: 14px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.cells { margin: 14px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .cells :deep(.van-cell) { background: transparent; }
 .cells :deep(.van-cell__title) { font-size: 13px; }
+.theme-switch { display: flex; gap: 2px; padding: 2px; border-radius: 7px; background: var(--surface-2); }
+.theme-switch button { border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; font-size: 11px; line-height: 1; padding: 6px 8px; }
+.theme-switch button.active { background: var(--surface); color: var(--ink); }
 .feedback-sheet { padding: 22px 20px 30px; }
 .feedback-sheet h3 { margin: 0 0 4px; font-size: 24px; font-weight: 500; }
 .feedback-hint { margin: 0 0 14px; font-size: 11px; color: var(--muted); }

@@ -96,7 +96,7 @@ onMounted(load)
 .empty-mark { font-size: 28px; color: var(--ok); margin-bottom: 10px; }
 .empty-card h2 { font-size: 24px; margin: 0 0 6px; font-weight: 500; }
 .empty-card p { color: var(--muted); font-size: 12px; margin: 0 0 18px; }
-.item { display: flex; align-items: flex-start; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; margin-bottom: 10px; }
+.item { display: flex; align-items: flex-start; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 15px 17px; margin-bottom: 10px; }
 .item-main { flex: 1; min-width: 0; }
 .item b { font-size: 24px; font-weight: 500; }
 .word-head { display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
@@ -105,11 +105,11 @@ onMounted(load)
 .senses { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; }
 .sense-empty { color: var(--muted); font-size: 12px; }
 .sense { display: grid; grid-template-columns: 30px 1fr; gap: 6px; font-size: 12px; line-height: 1.6; }
-.pos { color: var(--accent); font-family: "Iowan Old Style", Georgia, serif; font-style: italic; }
+.pos { color: var(--accent); font-family: var(--font-sans); font-style: italic; font-size: 12px; }
 .check { border: 0; background: transparent; color: var(--ok); font-size: 18px; padding: 2px; }
-.pager { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; width: min(calc(100% - 36px), 560px); display: flex; align-items: center; gap: 6px; padding: 7px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px rgba(26, 23, 19, .10); }
+.pager { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; width: min(calc(100% - 24px), 560px); display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--bar-bg); border: 1px solid var(--bar-border); border-radius: 12px; box-shadow: var(--bar-shadow); backdrop-filter: blur(16px); }
 .pager-btn { flex: 1; border: 0; background: transparent; color: var(--ink); font-size: 12px; padding: 9px 6px; border-radius: 12px; }
-.pager-btn:not(:disabled):active { background: rgba(26, 23, 19, .06); }
+.pager-btn:not(:disabled):active { background: var(--surface-2); }
 .pager-btn:disabled { color: var(--muted); opacity: .45; }
 .pager-info { flex: 0 0 auto; min-width: 68px; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.25; }
 .pager-info b { font-size: 14px; font-weight: 500; color: var(--ink); }

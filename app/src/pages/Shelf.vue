@@ -25,11 +25,7 @@ const todayLabel = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 
 const openedBook = computed(() => books.value.find((book) => book.id === openedId.value) || null)
 const selectedBook = computed(() => books.value.find((book) => book.id === selectedId.value) || null)
 
-const spineColors = ['#3f4c3f', '#6b3c37', '#384b5d', '#675238', '#3e4949']
-
-let pressTimer: number | undefined
-let longPressed = false
-let ignoreClick = false
+const spineColors = ['#252a36', '#30252d', '#1f3030', '#322c22', '#242630']
 
 function descriptionFor(book: any) {
   return (book.description || '一本词书').trim()
@@ -107,32 +103,11 @@ function chooseBook(book: any) {
 }
 
 function onBookClick(book: any) {
-  if (ignoreClick) return
   chooseBook(book)
 }
 
 function onBookDoubleClick(book: any) {
   openBook(book)
-}
-
-function startPress(book: any, event: PointerEvent) {
-  if (event.pointerType === 'mouse') return
-  longPressed = false
-  pressTimer = window.setTimeout(() => {
-    longPressed = true
-    liftedId.value = book.id
-    selectedId.value = book.id
-    if (navigator.vibrate) navigator.vibrate(10)
-    showToast('已选中，点「翻开」打开')
-  }, 430)
-}
-
-function endPress() {
-  window.clearTimeout(pressTimer)
-  if (longPressed) {
-    ignoreClick = true
-    window.setTimeout(() => { ignoreClick = false }, 280)
-  }
 }
 
 async function continueStudy(book: any) {
@@ -189,7 +164,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   unlockBody()
-  window.clearTimeout(pressTimer)
   window.removeEventListener('keydown', onKeydown)
   gsapContext?.revert()
 })
@@ -224,7 +198,7 @@ onBeforeUnmount(() => {
       <section class="card library-card">
         <div class="library-head">
           <span>{{ books.length }} 本词书</span>
-          <span>单击选中 · 双击翻开</span>
+          <span class="library-state" :class="{ picked: !!selectedBook }" aria-live="polite">{{ selectedBook ? `已选 · ${selectedBook.name}` : '单击选中 · 双击翻开' }}</span>
         </div>
         <div v-if="books.length" class="shelf-scene">
           <div class="spine-row">
@@ -236,11 +210,9 @@ onBeforeUnmount(() => {
               :class="{ selected: selectedId === book.id, lifted: liftedId === book.id, current: isCurrent(book) }"
               :style="{ '--spine': spineColor(index), '--spine-height': `${spineHeight(book)}px` }"
               :aria-label="`${book.name}，${descriptionFor(book)}${isCurrent(book) ? '，当前在读' : ''}`"
-              @click="onBookClick(book)"
+              :aria-pressed="selectedId === book.id"
+              @click.stop="onBookClick(book)"
               @dblclick="onBookDoubleClick(book)"
-              @pointerdown="startPress(book, $event)"
-              @pointerup="endPress"
-              @pointercancel="endPress"
               @keydown.enter.prevent="openBook(book)"
             >
               <span class="spine-desc">{{ descriptionFor(book) }}</span>
@@ -344,6 +316,8 @@ onBeforeUnmount(() => {
 .skeleton { color: var(--muted); font-size: 13px; }
 .library-card { padding: 18px 20px 16px; overflow: hidden; }
 .library-head { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.library-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-state.picked { color: var(--accent); }
 .shelf-scene { position: relative; padding: 34px 8px 15px; perspective: 1200px; }
 .spine-row { display: flex; align-items: flex-end; justify-content: center; gap: clamp(8px, 2.5vw, 24px); min-height: 224px; padding: 0 12px; transform-style: preserve-3d; }
 .book-spine {
@@ -496,5 +470,82 @@ onBeforeUnmount(() => {
   .page-foot { margin-top: 22px; }
   .channel-links { justify-content: space-between; gap: 10px; }
   .quick { gap: 9px; }
+}
+
+/* Linear direction: graphite planes, one indigo signal, flat book surfaces. */
+.shelf-page { padding-top: 18px; }
+.shelf-hero h1 { font-size: 32px; font-weight: 600; letter-spacing: -.045em; }
+.shelf-sub { color: var(--muted); font-size: 12px; }
+.date, .library-head, .shelf-hint { font-family: var(--font-sans); }
+.library-head { font-size: 11px; letter-spacing: 0; text-transform: none; }
+.library-card { padding: 18px 20px 16px; }
+.shelf-scene { perspective: none; padding: 30px 4px 8px; }
+.spine-row { transform-style: flat; gap: clamp(10px, 2.2vw, 20px); min-height: 218px; }
+.book-spine {
+  width: clamp(42px, 6vw, 54px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 6px;
+  background: var(--spine);
+  color: #f1f2f6;
+  box-shadow: none;
+  transform: none;
+  touch-action: manipulation;
+}
+.book-spine::before, .book-spine::after { display: none; }
+.book-spine:nth-child(2n), .book-spine:nth-child(3n) { transform: none; }
+.book-spine:hover, .book-spine.selected, .book-spine.lifted {
+  transform: translateY(-10px);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 18px 34px rgba(0,0,0,.38);
+  z-index: 2;
+}
+.book-spine.selected { animation: none; }
+.book-spine.current { outline: none; }
+.book-spine.current::after { display: block; content: ''; position: absolute; left: 50%; bottom: 9px; width: 5px; height: 5px; transform: translateX(-50%); border-radius: 50%; background: var(--accent); }
+.spine-mark { color: var(--accent); font-family: var(--font-sans); }
+.spine-desc { color: rgba(241,242,246,.86); font-family: var(--font-sans); font-size: 10px; font-weight: 500; letter-spacing: .08em; }
+.shelf-board { height: 1px; margin: 0 -2px; background: var(--line); box-shadow: none; transform: none; }
+.selected-line { margin-top: 18px; padding-top: 14px; }
+.selected-copy b { font-family: var(--font-sans); font-size: 15px; font-weight: 600; }
+.selected-kicker { font-family: var(--font-sans); font-size: 9px; letter-spacing: .04em; }
+.text-action { border: 1px solid var(--line); border-radius: 7px; box-shadow: none; color: var(--accent); }
+.text-action:hover { background: var(--surface-2); transform: none; }
+.quick { gap: 10px; margin-top: 10px; }
+.mini { border-radius: 10px; box-shadow: none; }
+.mini:hover { transform: none; background: var(--surface-2); box-shadow: none; }
+.mini:active { transform: none; box-shadow: none; }
+.shelf-hint { color: var(--muted); font-size: 11px; }
+.notice { background: var(--accent-soft); border-color: var(--accent-line); }
+.notice p { border-color: var(--accent-line); }
+.book-overlay { background: var(--overlay-bg); backdrop-filter: blur(4px); }
+.book-modal { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--modal-shadow); }
+.book-modal::after { display: none; }
+.book-pages { min-height: 440px; }
+.book-page { background: var(--surface); }
+.book-page:first-child { box-shadow: inset -20px 0 28px -30px rgba(0,0,0,.9); }
+.book-page + .book-page { border-left: 1px solid var(--line); background: var(--surface-2); box-shadow: inset 20px 0 28px -30px rgba(0,0,0,.9); }
+.book-page::before { border-color: rgba(139,147,255,.13); }
+.page-top, .page-foot { color: var(--muted); font-family: var(--font-sans); }
+.page-seal { border-color: var(--accent); color: var(--accent); }
+.page-title h2 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -.05em; }
+.page-title p { color: var(--accent); font-family: var(--font-sans); font-size: 13px; }
+.page-progress .progress-track { background: var(--surface); }
+.page-progress .progress-track i { background: var(--accent); }
+.page-progress .progress-meta b { color: var(--accent); font-family: var(--font-sans); }
+.book-close { right: 16px; top: 16px; border-color: var(--line); color: var(--muted); }
+.book-close:hover { color: var(--accent); border-color: var(--accent); }
+.right-page .page-top { padding-right: 74px; }
+.right-page h3 { font-family: var(--font-sans); font-weight: 600; }
+.page-primary { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
+.page-primary:hover { background: var(--accent); border-color: var(--accent); }
+.page-item { border-color: var(--line); background: var(--surface); border-radius: 7px; }
+.page-item:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
+.page-item.subtle { border-color: transparent; background: transparent; }
+.empty-mark { font-family: var(--font-sans); }
+@media (max-width: 760px) {
+  .book-page + .book-page { border-top: 1px solid var(--line); }
+  .book-spine { width: 38px; }
+  .shelf-scene { padding-top: 24px; }
+  .spine-row { min-height: 196px; }
 }
 </style>

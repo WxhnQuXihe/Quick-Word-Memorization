@@ -59,10 +59,10 @@ function soon(text: string) {
 <style scoped>
 .login { min-height: 100vh; max-width: 420px; margin: 0 auto; padding: 88px 28px 40px; }
 .brand { text-align: center; margin-bottom: 46px; }
-.brand img { width: 92px; height: 92px; border-radius: 22px; box-shadow: 0 10px 30px rgba(60, 40, 20, .12); }
-.brand h1 { font-size: 34px; margin: 18px 0 6px; letter-spacing: -.03em; font-weight: 500; }
+.brand img { width: 92px; height: 92px; border-radius: 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, .3); }
+.brand h1 { font-size: 34px; margin: 18px 0 6px; letter-spacing: -.04em; font-weight: 600; }
 .brand p { margin: 0; font-size: 12px; color: var(--muted); letter-spacing: .08em; }
-.form { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 22px 20px; }
+.form { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px; }
 label { display: block; font-size: 11px; color: var(--muted); margin: 0 0 6px 2px; }
 .form :deep(.van-field) { background: var(--paper); border-radius: 12px; margin-bottom: 16px; }
 .form :deep(.van-field__control) { font-size: 14px; }

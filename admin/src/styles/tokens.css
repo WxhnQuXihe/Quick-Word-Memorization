@@ -1,39 +1,39 @@
 :root {
-  --bg: #f2eee6;
-  --panel: #fffdf8;
-  --panel-2: #f8f3ea;
-  --line: #ded5c6;
-  --ink: #241f18;
-  --muted: #746b5e;
-  --accent: #9a3f2d;
-  --cyan: #4d7c8a;
-  --warn: #a8752d;
-  --radius: 10px;
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --panel-2: #f2f4f7;
+  --line: #e4e7ec;
+  --ink: #111318;
+  --muted: #667085;
+  --accent: #5e6ad2;
+  --cyan: #3b82f6;
+  --warn: #b45309;
+  --radius: 8px;
   --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --font-serif: Inter, "SF Pro Text", "Segoe UI", "Noto Sans SC", sans-serif;
   --mono: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
-  --el-color-primary: #9a3f2d;
-  --el-color-primary-light-3: #b96854;
-  --el-color-primary-light-5: #d09a8b;
-  --el-color-primary-light-7: #e7c8bf;
-  --el-color-primary-light-9: #f7ece8;
-  --el-color-primary-dark-2: #7e3223;
-  --el-color-success: #35634a;
-  --el-color-warning: #a8752d;
-  --el-color-danger: #a6402d;
-  --el-bg-color: #fffdf8;
-  --el-bg-color-page: #f2eee6;
-  --el-bg-color-overlay: #fffdf8;
-  --el-text-color-primary: #241f18;
-  --el-text-color-regular: #4f473c;
-  --el-text-color-secondary: #746b5e;
-  --el-border-color: #ded5c6;
-  --el-border-color-light: #e9e1d4;
-  --el-border-color-lighter: #f0e9de;
-  --el-fill-color-blank: #fffdf8;
-  --el-fill-color-light: #f8f3ea;
-  --el-fill-color-lighter: #fbf7ef;
-  --el-mask-color: rgba(31, 27, 22, .42);
+  --el-color-primary: #5e6ad2;
+  --el-color-primary-light-3: #8189e6;
+  --el-color-primary-light-5: #aeb5f2;
+  --el-color-primary-light-7: #d8dcfa;
+  --el-color-primary-light-9: #eef0ff;
+  --el-color-primary-dark-2: #4c58c8;
+  --el-color-success: #12b76a;
+  --el-color-warning: #b45309;
+  --el-color-danger: #d92d20;
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f6f7f9;
+  --el-bg-color-overlay: #ffffff;
+  --el-text-color-primary: #111318;
+  --el-text-color-regular: #344054;
+  --el-text-color-secondary: #667085;
+  --el-border-color: #e4e7ec;
+  --el-border-color-light: #eaecf0;
+  --el-border-color-lighter: #f2f4f7;
+  --el-fill-color-blank: #ffffff;
+  --el-fill-color-light: #f2f4f7;
+  --el-fill-color-lighter: #f9fafb;
+  --el-mask-color: rgba(17, 19, 24, .38);
 }
 
 * { box-sizing: border-box; }
@@ -66,7 +66,7 @@ a { color: inherit; text-decoration: none; }
 .el-button--primary {
   --el-button-bg-color: var(--accent);
   --el-button-text-color: #fffdf8;
-  --el-button-hover-bg-color: #b4533e;
+  --el-button-hover-bg-color: #4c58c8;
   --el-button-hover-text-color: #fffdf8;
   --el-button-border-color: var(--accent);
 }
@@ -80,7 +80,7 @@ a { color: inherit; text-decoration: none; }
 }
 .el-table th.el-table__cell, .el-table td.el-table__cell { border-bottom: 1px solid var(--line); }
 .el-table tr { background: transparent; }
-.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell { background: #fbf6ec; }
+.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell { background: #f8f9fb; }
 .el-dialog, .el-drawer, .el-message-box {
   background: var(--panel) !important;
   color: var(--ink) !important;
@@ -97,7 +97,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Page-level overrides: keep legacy table markup on the same paper surface. */
 table td { border-bottom-color: var(--line) !important; }
-tbody tr:hover { background: #fbf6ec !important; }
+tbody tr:hover { background: #f8f9fb !important; }
 .meaning { color: var(--muted) !important; }
 .drop { border-color: var(--line) !important; background: var(--panel) !important; }
 .bad { color: var(--accent) !important; }
