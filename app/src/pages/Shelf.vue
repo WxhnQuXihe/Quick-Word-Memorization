@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
       <div class="shelf-copy">
         <div class="eyebrow">书桌 · 词书</div>
         <h1 class="serif">书架</h1>
-        <p class="shelf-sub">Hi，{{ auth.name || '神也' }}。今晚从哪一本开始？</p>
+        <p class="shelf-sub">Hi，{{ auth.name || '神也' }}。即将成神</p>
       </div>
       <div class="shelf-side">
         <div class="date">{{ todayLabel }}</div>
