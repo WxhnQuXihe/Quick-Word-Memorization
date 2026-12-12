@@ -39,7 +39,6 @@ function syncLayout() {
 }
 
 async function tryPlayVideo() {
-  if (reduceMotion.value) return
   const video = heroVideo.value
   if (!video) return
   try {
@@ -126,7 +125,7 @@ onMounted(() => {
   motionQuery.addEventListener('change', syncLayout)
   window.addEventListener('keydown', onKeydown)
   nextTick(() => {
-    if (!reduceMotion.value) void tryPlayVideo()
+    void tryPlayVideo()
   })
 })
 
@@ -140,6 +139,11 @@ onBeforeUnmount(() => {
 <template>
   <div class="landing">
     <section class="hero">
+      <a class="corner-github" href="https://github.com/WxhnQuXihe/Quick-Word-Memorization" target="_blank" rel="noopener" aria-label="打开 Shorthand GitHub 仓库">
+        <span class="corner-github-mark">GH</span>
+        <span>GitHub</span>
+        <span aria-hidden="true">↗</span>
+      </a>
       <div class="hero-grain" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="brand-line">
@@ -157,7 +161,7 @@ onBeforeUnmount(() => {
             :key="videoSrc"
             :src="videoSrc"
             :poster="posterSrc"
-            :autoplay="!reduceMotion"
+            autoplay
             muted
             loop
             playsinline
@@ -167,6 +171,7 @@ onBeforeUnmount(() => {
             @play="onVideoPlay"
             @pause="onVideoPause"
             @error="onVideoError"
+            @loadeddata="tryPlayVideo"
             @canplay="tryPlayVideo"
           ></video>
           <button v-if="!videoPlaying" type="button" class="video-play" :aria-label="videoFailed ? '影像暂不可用，点击重试' : '播放影像'" @click="playHeroVideo">
@@ -275,12 +280,33 @@ onBeforeUnmount(() => {
   background-size: 7px 7px;
   mask-image: linear-gradient(to bottom, black, transparent 80%);
 }
+.corner-github {
+  position: absolute; z-index: 4; top: 26px; right: 32px;
+  display: inline-flex; align-items: center; gap: 9px; padding: 9px 11px;
+  border: 1px solid rgba(244,239,229,.22); background: #151412;
+  color: rgba(244,239,229,.78); text-decoration: none;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 9px; letter-spacing: .12em; text-transform: uppercase;
+  box-shadow: 4px 4px 0 rgba(213,96,74,.22), 0 12px 30px rgba(0,0,0,.24);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.corner-github-mark {
+  display: grid; place-items: center; width: 20px; height: 20px;
+  border: 1px solid rgba(244,239,229,.22); border-radius: 50%;
+  color: #ffb09d; font-size: 8px; letter-spacing: 0;
+}
+.corner-github:hover {
+  transform: translate(-2px, -2px);
+  border-color: rgba(255,176,157,.8);
+  box-shadow: 7px 7px 0 rgba(213,96,74,.3), 0 16px 34px rgba(0,0,0,.3);
+}
+.corner-github:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 rgba(213,96,74,.2); }
 .hero-inner {
   position: relative;
   z-index: 1;
   width: min(1160px, 100%);
   margin: 0 auto;
-  padding: 30px 24px 24px;
+  padding: 58px 24px 24px;
   text-align: center;
 }
 .brand-line {
@@ -319,8 +345,11 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.16);
   background: #111;
-  box-shadow: 0 24px 80px rgba(0,0,0,.42);
+  box-shadow: 10px 12px 0 rgba(213,96,74,.16), 0 30px 90px rgba(0,0,0,.52), inset 0 0 0 1px rgba(255,255,255,.06);
+  transform: perspective(1400px) rotateX(1.4deg);
+  transition: transform .35s ease, box-shadow .35s ease;
 }
+.hero-film:hover { transform: perspective(1400px) rotateX(.4deg) translateY(-3px); box-shadow: 14px 17px 0 rgba(213,96,74,.2), 0 36px 100px rgba(0,0,0,.58); }
 .hero-video, .hero-poster { width: 100%; height: 100%; display: block; object-fit: cover; }
 .hero-poster { background-position: center; background-size: cover; filter: grayscale(1) contrast(1.12); }
 .hero-video { filter: grayscale(1) contrast(1.08); }
@@ -350,8 +379,13 @@ onBeforeUnmount(() => {
 }
 .scroll-line { width: 28px; height: 1px; background: rgba(244,239,229,.28); }
 .hero-links { position: absolute; z-index: 2; top: 50%; right: clamp(20px, 4vw, 56px); transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
-.hero-links .channel-link { min-width: 112px; color: rgba(244,239,229,.62); border-bottom-color: rgba(244,239,229,.2); justify-content: space-between; }
-.hero-links .channel-link:hover { color: #ffb09d; border-color: #ffb09d; }
+.hero-links .channel-link {
+  min-width: 132px; padding: 12px 13px; color: rgba(244,239,229,.72); border: 1px solid rgba(244,239,229,.2);
+  background: #151412; box-shadow: 4px 4px 0 rgba(0,0,0,.3);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.hero-links .channel-link:hover { color: #ffb09d; border-color: rgba(255,176,157,.8); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 rgba(213,96,74,.22); }
+.hero-links .channel-link:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 rgba(0,0,0,.2); }
 
 .night-stage { position: relative; background: var(--paper); color: var(--ink); }
 .stage-inner { width: min(1160px, 100%); margin: 0 auto; padding: 72px 24px 54px; }
@@ -375,8 +409,14 @@ onBeforeUnmount(() => {
 .ticket-refresh { margin-top: auto; padding-top: 22px; color: var(--accent); font-size: 11px; letter-spacing: .08em; }
 .stage-copy { padding: 24px 0; }
 .stage-note { margin: 0 0 40px; color: #423a31; font-family: "Songti SC", "STSong", serif; font-size: clamp(21px, 2.6vw, 30px); line-height: 1.55; letter-spacing: -.04em; }
-.primary-cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 40px; min-width: 210px; padding: 15px 19px; border: 1px solid var(--ink); background: var(--ink); color: #fffaf0; cursor: pointer; font-size: 13px; letter-spacing: .04em; transition: background .2s, color .2s; }
-.primary-cta:hover { background: var(--accent); border-color: var(--accent); }
+.primary-cta {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 40px; min-width: 210px; padding: 15px 19px;
+  border: 1px solid #17130f; background: #17130f; color: #fffaf0; cursor: pointer; font-size: 13px; letter-spacing: .04em;
+  box-shadow: 5px 5px 0 rgba(180,67,47,.36), 0 14px 30px rgba(44,34,24,.18);
+  transform: translateY(-1px); transition: transform .18s ease, box-shadow .18s ease, background .2s, color .2s;
+}
+.primary-cta:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-3px); box-shadow: 7px 8px 0 rgba(180,67,47,.34), 0 18px 34px rgba(44,34,24,.2); }
+.primary-cta:active { transform: translateY(2px); box-shadow: 2px 2px 0 rgba(180,67,47,.28); }
 .stage-foot { margin: 18px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .08em; }
 .channel-links { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-top: 70px; }
 .channel-link { display: flex; align-items: center; gap: 14px; min-width: 122px; padding: 11px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; text-align: left; font-size: 11px; }

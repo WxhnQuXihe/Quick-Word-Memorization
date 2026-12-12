@@ -53,6 +53,6 @@ app:
   audio-dir: ${APP_AUDIO_DIR:./data/audio}
   token-secret: ${APP_TOKEN_SECRET:shorthand-dev-secret-change-me}
   token-days: ${APP_TOKEN_DAYS:90}
-  latest-version: ${APP_LATEST_VERSION:0.6.0}
+  latest-version: ${APP_LATEST_VERSION:0.6.1}
   download-url: ${APP_DOWNLOAD_URL:https://github.com/WxhnQuXihe/Quick-Word-Memorization/releases/latest}
-  update-notes: ${APP_UPDATE_NOTES:新增深夜背单词主页与书架：App 直接进书架，支持双击翻书、查看全部单词和懒加载释义}
+  update-notes: ${APP_UPDATE_NOTES:主页与书架视觉升级：立体书架、翻书动画、视频自动播放；App 直接进书架}
