@@ -198,9 +198,15 @@ onBeforeUnmount(() => {
               <div class="p-title">高中核心词</div>
               <div class="p-desc">高考必备核心 3500 词，覆盖考纲全部词汇，按频率与难度精心编排。</div>
               <div class="p-rule"></div>
-              <div class="p-stat"><span>累计学习</span><b>1,284 / 3,500</b></div>
-              <div class="p-bar"><i></i></div>
-              <div class="p-stat" style="margin-top:12px"><span>完成度</span><b>37%</b></div>
+                <div class="p-progress">
+                  <div class="p-ring" style="--p:37%">
+                    <span><b>37%</b><small>完成</small></span>
+                  </div>
+                  <div class="p-progress-copy">
+                    <div class="p-stat"><span>累计学习</span><b>1,284 / 3,500</b></div>
+                    <div class="p-stat"><span>当前轮次</span><b>第 3 轮</b></div>
+                  </div>
+                </div>
             </div>
           </div>
           <div ref="flip" class="flip">
@@ -338,8 +344,8 @@ onBeforeUnmount(() => {
 .book-head .eyebrow { margin-bottom: 0; }
 .book-head h2 { font-size: clamp(32px,4.6vw,62px); font-weight: 700; letter-spacing: -.015em; margin-top: 22px; }
 .book-head p { color: var(--muted); font-weight: 300; margin-top: 14px; font-size: 15px; }
-.stage { perspective: 2000px; display: flex; justify-content: center; min-height: 460px; }
-.book { position: relative; width: min(800px,92vw); height: 460px; transform-style: preserve-3d; cursor: pointer; }
+.stage { perspective: 2000px; display: flex; justify-content: center; min-height: 420px; }
+.book { position: relative; width: min(800px,92vw); height: 420px; transform-style: preserve-3d; cursor: pointer; }
 .bshadow { position: absolute; left: 6%; right: 6%; bottom: -34px; height: 46px; background: rgba(0,0,0,.7); filter: blur(30px); border-radius: 50%; }
 .page { position: absolute; top: 0; width: 50%; height: 100%; backface-visibility: hidden; }
 .paper-side { background: linear-gradient(158deg,#faf6ec,#efe8d6); color: #1c2622; border-radius: 12px 0 0 12px; box-shadow: inset -20px 0 34px rgba(90,70,30,.13); }
@@ -353,11 +359,21 @@ onBeforeUnmount(() => {
 .p-title { font-family: var(--font-serif); font-size: clamp(26px,3vw,34px); font-weight: 900; margin: 16px 0 12px; }
 .p-desc { font-size: 13px; color: #6b6456; line-height: 1.9; max-width: 290px; }
 .p-rule { width: 44px; height: 2px; background: #b8862f; margin: 20px 0; }
-.p-stat { font-size: 12px; color: #6b6456; display: flex; justify-content: space-between; max-width: 290px; margin-bottom: 10px; }
+.p-stat { font-size: 12px; color: #6b6456; display: flex; justify-content: space-between; max-width: 230px; margin-bottom: 10px; }
 .p-stat b { color: #1c2622; font-family: var(--font-mono); font-weight: 600; }
-.p-bar { height: 6px; border-radius: 3px; background: #ded7c6; max-width: 290px; overflow: hidden; }
-.p-bar i { display: block; height: 100%; width: 37%; background: linear-gradient(90deg,#20685a,#4a9275); transform-origin: left; transform: scaleX(.02); transition: transform 1s var(--ease); }
-.book.open .p-bar i { transform: scaleX(1); }
+.p-progress { display: flex; align-items: center; gap: 18px; margin-top: 4px; }
+.p-ring {
+  --p: 0%;
+  position: relative; flex: none; width: 94px; height: 94px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: conic-gradient(#20685a var(--p), #ded7c6 0);
+  box-shadow: 0 8px 20px rgba(70, 50, 25, .10);
+}
+.p-ring::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fbf6ec; border: 1px solid #e5ddce; }
+.p-ring span { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.p-ring b { color: #20685a; font-family: var(--font-mono); font-size: 20px; line-height: 1; font-weight: 700; }
+.p-ring small { margin-top: 5px; color: #8a8172; font-family: var(--font-sans); font-size: 9px; letter-spacing: .12em; }
+.p-progress-copy { flex: 1; min-width: 0; }
 .r-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; }
 .r-sub { font-size: 11px; color: #8a8172; margin: 6px 0 18px; font-family: var(--font-mono); letter-spacing: .06em; }
 .mi { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 11px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #2c3833; background: #fff; border: 1px solid #e4dfd2; transition: all .3s var(--ease); cursor: pointer; text-align: left; }
@@ -392,7 +408,7 @@ onBeforeUnmount(() => {
   .feat-intro { flex-direction: column; align-items: flex-start; gap: 18px; }
   .feat-row { grid-template-columns: 40px 1fr; gap: 14px; }
   .feat-row .feat-d { grid-column: 1 / -1; padding-top: 8px; }
-  .book { height: 400px; }
+  .book { height: 380px; }
   .scroll-cue { display: none; }
 }
 @media(max-width:560px) {
@@ -404,7 +420,7 @@ onBeforeUnmount(() => {
   .hero-meta { left: 18px; bottom: 18px; gap: 18px; }
   .hero-meta div { font-size: 9px; }
   .hero-meta b { font-size: 13px; }
-  .book { height: 360px; }
+  .book { height: 350px; }
   .book .p-title { font-size: 24px; }
   .book .r-title { font-size: 17px; }
   .book .mi { padding: 8px 10px; font-size: 12px; }
