@@ -227,7 +227,6 @@ onBeforeUnmount(() => {
           <div class="page page-right paper-side"></div>
         </div>
       </div>
-      <p class="book-tip">点击书页翻面 · 由 <b>GSAP</b> 驱动的 3D 过渡</p>
     </section>
 
     <section class="finale">
@@ -240,7 +239,6 @@ onBeforeUnmount(() => {
 
     <div class="wrap foot">
       <div class="b">神也背单词</div>
-      <small>深空轨道视觉 · v0.6.4</small>
     </div>
 
     <div v-if="showAdminGate" class="gate-mask" @click.self="closeAdmin">
@@ -366,8 +364,6 @@ onBeforeUnmount(() => {
 .mi:hover { transform: translateX(4px); border-color: #b8862f; }
 .mi.primary { background: linear-gradient(100deg,#20685a,#3f8a6c); color: #fff; border: none; }
 .mi .arw { margin-left: auto; opacity: .7; }
-.book-tip { text-align: center; margin-top: 52px; font-size: 13px; color: #6d7897; }
-.book-tip b { color: var(--accent); font-weight: 600; }
 .back-note { font-size: 13.5px; line-height: 2.2; color: #3a443d; }
 .back-sign { margin-top: 28px; font-size: 11px; color: #8a8172; font-family: var(--font-mono); letter-spacing: .08em; }
 .finale { position: relative; padding: clamp(140px,22vh,240px) 0 clamp(120px,16vh,180px); text-align: center; background: radial-gradient(ellipse 70% 60% at 50% 100%, rgba(80,100,180,.16), transparent 68%); }
