@@ -265,9 +265,13 @@ onBeforeUnmount(() => {
                   <p>{{ descriptionFor(openedBook) }}</p>
                 </div>
                 <div class="page-progress">
-                  <div class="progress-meta"><span>进度</span><b>{{ bookPercent(openedBook) }}%</b></div>
-                  <div class="progress-track"><i :style="{ width: bookPercent(openedBook) + '%' }"></i></div>
-                  <p>{{ bookLearned(openedBook) }} / {{ openedBook.wordCount?.toLocaleString() }} 词 · 第 {{ openedBook.currentRoundNo || 1 }} 轮</p>
+                  <div class="progress-ring" :style="{ '--p': bookPercent(openedBook) + '%' }">
+                    <span><b>{{ bookPercent(openedBook) }}%</b><small>完成</small></span>
+                  </div>
+                  <div class="progress-side">
+                    <div><b>{{ bookLearned(openedBook) }}</b><span> / {{ openedBook.wordCount?.toLocaleString() }} 词</span></div>
+                    <p>第 {{ openedBook.currentRoundNo || 1 }} 轮 · 正在翻阅</p>
+                  </div>
                 </div>
                 <div class="page-foot">神也背单词 · 书桌</div>
               </section>
@@ -402,12 +406,25 @@ onBeforeUnmount(() => {
 .page-seal { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 15px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-family: "Songti SC", serif; font-size: 17px; }
 .page-title h2 { margin: 0 0 8px; font-family: "Songti SC", "STSong", serif; font-size: clamp(28px, 4vw, 44px); font-weight: 500; letter-spacing: -.06em; line-height: 1.1; }
 .page-title p { margin: 0; color: var(--accent); font-family: "Songti SC", serif; font-size: 15px; letter-spacing: .08em; }
-.page-progress { margin: auto 0 0; padding-top: 44px; }
-.progress-meta { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 10px; }
-.progress-meta b { color: var(--accent); font-family: ui-monospace, monospace; font-size: 18px; font-weight: 500; }
-.progress-track { height: 3px; margin: 9px 0 7px; background: #e5d8c4; }
-.progress-track i { display: block; height: 100%; background: var(--accent); }
-.page-progress p { margin: 0; color: var(--muted); font-size: 10px; }
+.page-progress { margin: auto 0 0; padding-top: 34px; display: flex; align-items: center; gap: 18px; }
+.progress-ring {
+  --p: 0%;
+  position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--p), var(--surface-2) 0);
+  box-shadow: 0 0 0 1px var(--line), 0 12px 28px rgba(0,0,0,.12);
+  display: grid; place-items: center;
+}
+.progress-ring::before {
+  content: ""; position: absolute; inset: 8px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.progress-ring span { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.progress-ring b { color: var(--accent); font-family: var(--font-sans); font-size: 24px; line-height: 1; font-weight: 700; letter-spacing: -.04em; }
+.progress-ring small { margin-top: 5px; color: var(--muted); font-size: 9px; letter-spacing: .12em; }
+.progress-side { min-width: 0; }
+.progress-side div { color: var(--muted); font-size: 10px; }
+.progress-side b { color: var(--ink); font-family: var(--font-sans); font-size: 20px; font-weight: 600; }
+.progress-side p { margin: 7px 0 0; color: var(--muted); font-size: 10px; }
 .page-foot { margin-top: 28px; color: #a19480; font-family: ui-monospace, monospace; font-size: 8px; letter-spacing: .1em; }
 .right-page h3 { margin: 51px 0 24px; font-family: "Songti SC", serif; font-size: 25px; font-weight: 500; letter-spacing: -.04em; }
 .page-actions { display: flex; flex-direction: column; gap: 8px; }
@@ -529,9 +546,8 @@ onBeforeUnmount(() => {
 .page-seal { border-color: var(--accent); color: var(--accent); }
 .page-title h2 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -.05em; }
 .page-title p { color: var(--accent); font-family: var(--font-sans); font-size: 13px; }
-.page-progress .progress-track { background: var(--surface); }
-.page-progress .progress-track i { background: var(--accent); }
-.page-progress .progress-meta b { color: var(--accent); font-family: var(--font-sans); }
+.page-progress .progress-ring { background: conic-gradient(var(--accent) var(--p), var(--surface-2) 0); }
+.page-progress .progress-ring b { color: var(--accent); }
 .book-close { right: 16px; top: 16px; border-color: var(--line); color: var(--muted); }
 .book-close:hover { color: var(--accent); border-color: var(--accent); }
 .right-page .page-top { padding-right: 74px; }

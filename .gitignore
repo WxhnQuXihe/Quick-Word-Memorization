@@ -35,6 +35,7 @@ logs/
 data/uploads/
 
 # Local design renders
+design/
 _ui_pages/
 
 # Local one-off wizards

@@ -252,8 +252,17 @@ onMounted(load)
 <style scoped>
 .study { padding-bottom: 150px; }
 .loading { color: var(--muted); font-size: 13px; }
-.grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.word-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 16px; transition: background .25s; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 14px; perspective: 1400px; }
+.word-card {
+  position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px 20px 16px; transition: background .25s;
+  box-shadow: 0 2px 0 var(--line), 0 14px 32px rgba(40, 34, 24, .08);
+}
+.word-card::before {
+  content: ""; position: absolute; inset: 7px -5px -7px 7px; z-index: -1;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2);
+  transform: rotate(.35deg); opacity: .8;
+}
 .word-card.flash { animation: flash .55s ease; }
 @keyframes flash { 0% { background: var(--accent-soft); } 100% { background: var(--surface); } }
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }

@@ -58,7 +58,7 @@ function logout() {
         <p>你收藏的单词会自动汇入这里，可当作专属词书。</p>
       </div>
       <div class="row-actions">
-        <van-button size="small" round plain @click="router.push('/favorites')">查看</van-button>
+        <van-button class="view-btn" size="small" round plain @click="router.push('/favorites')">查看</van-button>
         <van-button size="small" round type="primary" @click="router.push('/favorites/study')">背收藏夹</van-button>
       </div>
     </section>
@@ -112,6 +112,14 @@ function logout() {
 .fav-card h2 { margin: 8px 0 5px; font-size: 26px; font-weight: 500; }
 .fav-card p { margin: 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
 .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.view-btn {
+  --van-button-default-background: transparent;
+  --van-button-default-color: var(--ink);
+  --van-button-default-border-color: var(--line);
+  color: var(--ink) !important;
+  background: transparent !important;
+  border-color: var(--line) !important;
+}
 .cells { margin: 14px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .cells :deep(.van-cell) { background: transparent; }
 .cells :deep(.van-cell__title) { font-size: 13px; }
