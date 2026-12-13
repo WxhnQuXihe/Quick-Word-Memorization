@@ -187,7 +187,6 @@ onBeforeUnmount(() => {
       <div class="book-head">
         <div class="eyebrow">Turn the page</div>
         <h2>翻开，是另一段旅程</h2>
-        <p>点击书页，体验由 GSAP 驱动的 3D 翻页</p>
       </div>
       <div class="stage">
         <div ref="book" class="book" @click="toggleBook">
@@ -343,7 +342,6 @@ onBeforeUnmount(() => {
 .book-head { text-align: center; margin-bottom: clamp(52px,8vh,90px); }
 .book-head .eyebrow { margin-bottom: 0; }
 .book-head h2 { font-size: clamp(32px,4.6vw,62px); font-weight: 700; letter-spacing: -.015em; margin-top: 22px; }
-.book-head p { color: var(--muted); font-weight: 300; margin-top: 14px; font-size: 15px; }
 .stage { perspective: 2000px; display: flex; justify-content: center; min-height: 420px; }
 .book { position: relative; width: min(800px,92vw); height: 420px; transform-style: preserve-3d; cursor: pointer; }
 .bshadow { position: absolute; left: 6%; right: 6%; bottom: -34px; height: 46px; background: rgba(0,0,0,.7); filter: blur(30px); border-radius: 50%; }
