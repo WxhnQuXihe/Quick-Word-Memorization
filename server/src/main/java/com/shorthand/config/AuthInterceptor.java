@@ -18,6 +18,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;
         }
+        String uri = request.getRequestURI();
         boolean admin = request.getRequestURI().startsWith("/api/admin");
         String token = request.getHeader("Authorization");
         if (token != null && token.startsWith("Bearer ")) {
@@ -25,11 +26,23 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
         Long id = admin ? tokenStore.getAdmin(token) : tokenStore.getUser(token);
         if (id == null) {
+            if (!admin && isPublicRead(request.getMethod(), uri)) {
+                return true;
+            }
             write401(response);
             return false;
         }
         request.setAttribute(admin ? "adminId" : "userId", id);
         return true;
+    }
+
+    private boolean isPublicRead(String method, String uri) {
+        if (!"GET".equalsIgnoreCase(method)) {
+            return false;
+        }
+        return uri.equals("/api/wordbooks")
+                || uri.equals("/api/announcements")
+                || uri.matches("^/api/wordbooks/\\d+/words(/\\d+)?$");
     }
 
     private void write401(HttpServletResponse response) throws IOException {

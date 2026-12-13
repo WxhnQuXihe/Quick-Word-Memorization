@@ -64,8 +64,8 @@ public class WordbookServiceImpl implements IWordbookService {
                 .orderByAsc(Wordbook::getSort)
                 .orderByAsc(Wordbook::getId));
         return books.stream().map(book -> {
-            WordbookVo vo = toVo(book, findUserBook(userId, book.getId()));
-            vo.setLearnedCount((int) learnedCount(userId, book.getId()));
+            WordbookVo vo = toVo(book, userId == null ? null : findUserBook(userId, book.getId()));
+            vo.setLearnedCount(userId == null ? 0 : (int) learnedCount(userId, book.getId()));
             return vo;
         }).toList();
     }

@@ -57,7 +57,12 @@ function bookPercent(book: any) {
 async function load() {
   loading.value = true
   try {
-    const [h, b, a] = await Promise.all([getHome(), listBooks(), getAnnouncements()])
+    const token = localStorage.getItem('app_token')
+    const [h, b, a] = await Promise.all([
+      token ? getHome() : Promise.resolve(null),
+      listBooks(),
+      getAnnouncements()
+    ])
     home.value = h
     books.value = b
     announcements.value = a
@@ -111,6 +116,16 @@ function onBookDoubleClick(book: any) {
 }
 
 async function continueStudy(book: any) {
+  if (!localStorage.getItem('app_token')) {
+    const target = router.resolve({
+      name: 'study',
+      params: { bookId: book.id },
+      query: { name: book.name }
+    }).fullPath
+    closeBook()
+    router.push({ name: 'login', query: { redirect: target } })
+    return
+  }
   try {
     await selectBookApi(book.id)
     closeBook()

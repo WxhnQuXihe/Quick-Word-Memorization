@@ -20,7 +20,7 @@ public class WordbookController {
     private final IWordbookService wordbookService;
 
     @GetMapping
-    public Result list(@RequestAttribute("userId") Long userId) {
+    public Result list(@RequestAttribute(value = "userId", required = false) Long userId) {
         return Result.ok(wordbookService.listPublished(userId));
     }
 

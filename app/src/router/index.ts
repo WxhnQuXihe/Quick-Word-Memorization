@@ -16,12 +16,14 @@ const router = createRouter({
   ]
 })
 
+const publicPages = new Set(['landing', 'login', 'shelf', 'all-words'])
+
 router.beforeEach((to) => {
   const token = localStorage.getItem('app_token')
   if (Capacitor.isNativePlatform() && to.name === 'landing') return { name: 'shelf' }
-  if (to.name === 'landing') return true
-  if (!token && to.name !== 'login') return { name: 'login', query: { redirect: to.fullPath } }
   if (token && to.name === 'login') return { name: 'shelf' }
+  if (publicPages.has(String(to.name))) return true
+  if (!token) return { name: 'login', query: { redirect: to.fullPath } }
 })
 
 export default router
