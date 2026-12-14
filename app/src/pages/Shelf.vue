@@ -579,4 +579,82 @@ onBeforeUnmount(() => {
   .shelf-scene { padding-top: 24px; }
   .spine-row { min-height: 196px; }
 }
+
+/* Mobile and tablet: a real flat shelf, every spine on the same baseline. */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  .shelf-scene {
+    perspective: none;
+    padding: 24px 4px 8px;
+  }
+  .spine-row {
+    transform-style: flat;
+    align-items: flex-end;
+    gap: 9px;
+    min-height: 222px;
+    padding: 0 4px;
+  }
+  .book-spine {
+    width: 46px;
+    height: 196px !important;
+    transform: none !important;
+    transform-style: flat;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .2);
+    touch-action: manipulation;
+  }
+  .book-spine::before,
+  .book-spine::after {
+    display: none;
+  }
+  .book-spine:nth-child(2n),
+  .book-spine:nth-child(3n) {
+    transform: none !important;
+  }
+  .book-spine:hover,
+  .book-spine.selected,
+  .book-spine.lifted {
+    transform: none !important;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 10px 22px rgba(0, 0, 0, .24);
+    z-index: 2;
+  }
+  .book-spine.selected {
+    animation: none;
+  }
+  .book-spine.current {
+    outline: none;
+  }
+  .book-spine.current::after {
+    display: block;
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 9px;
+    width: 5px;
+    height: 5px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .shelf-board {
+    height: 1px;
+    margin: 0 -2px;
+    transform: none;
+    background: var(--line);
+    box-shadow: none;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1024px),
+  (min-width: 600px) and (hover: none) and (pointer: coarse) {
+  .spine-row {
+    gap: 16px;
+    min-height: 246px;
+  }
+  .book-spine {
+    width: 54px;
+    height: 220px !important;
+  }
+}
 </style>
