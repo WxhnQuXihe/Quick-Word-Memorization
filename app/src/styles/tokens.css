@@ -129,8 +129,8 @@ a { color: inherit; text-decoration: none; }
 ::selection { background: var(--accent-soft); color: var(--ink); }
 
 .page {
-  min-height: 100vh;
-  padding: 0 18px 100px;
+  min-height: 100dvh;
+  padding: 0 18px calc(96px + env(safe-area-inset-bottom));
   max-width: 560px;
   margin: 0 auto;
 }

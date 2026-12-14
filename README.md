@@ -5,7 +5,7 @@
 不开放注册，不设每日目标，不排复习队列 —— 只做一件事：把一本词书按轮次刷完。
 
 > 项目名 `Shorthand`，App 显示名「神也背单词」。仓库为 monorepo，用户端、管理后台、服务端共用一套 REST API。
-> 当前版本：**v0.6.7**（Android 签名包；深空首页、圆形书页进度、公共书架与登录门槛、按需加载释义；五本词书与 6,766 条单词音频均已就绪）。
+> 当前版本：**v0.6.8**（Android 签名包；深空首页、移动端独立布局、圆形书页进度、公共书架与登录门槛、按需加载释义；五本词书与 6,766 条单词音频均已就绪）。
 > 本文按当前代码写成，不是方案文档的转述；两者冲突时以代码为准。
 
 ## 目录
@@ -356,7 +356,7 @@ CI/CD 是三条 GitHub Actions：
 发布说明是版本的一部分，先写 `.github/release-notes/vX.Y.Z.md`，再打 tag：
 
 ```bash
-tools/release.sh v0.6.7        # 检查发布说明、打 tag 并推送
+tools/release.sh v0.6.8        # 检查发布说明、打 tag 并推送
 ```
 
 `tools/release.sh` 会先确认对应的 release note 存在；tag 推送触发 `.github/workflows/release.yml`：`npm run build` → `cap sync android` → 用 secrets 里的 keystore 签名 → `assembleRelease` → 上传 GitHub Release；Release 正文读取 `.github/release-notes/<tag>.md`，不再使用通用模板。APK 可直接覆盖安装。
