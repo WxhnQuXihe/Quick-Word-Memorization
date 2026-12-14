@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="m-hero-copy">
         <div class="m-kicker">Memorize · Ascend · Transcend</div>
-        <h1>神也<br><span>背单词</span></h1>
+        <h1>神也<br><span data-text="背单词">背单词</span></h1>
         <p>给中文备考者的极简背词工具。没有注册、没有每日目标，只有词书与十词一组，翻开就背。</p>
         <div class="m-actions">
           <button class="m-cta" type="button" @click="goShelf">现在就试试 <span>→</span></button>
@@ -260,7 +260,41 @@ onBeforeUnmount(() => {
 .m-kicker, .m-eyebrow { color: var(--accent); font-family: var(--font-mono); font-size: 10px; letter-spacing: .24em; text-transform: uppercase; }
 .m-kicker { margin-bottom: 17px; }
 .m-hero h1 { margin: 0; font-family: var(--font-serif); font-size: clamp(52px, 14vw, 72px); line-height: 1.03; font-weight: 900; letter-spacing: -.01em; }
-.m-hero h1 span { color: transparent; background: linear-gradient(100deg,#cfe0ff,#fff 48%,#d9ccff); -webkit-background-clip: text; background-clip: text; }
+.m-hero h1 span {
+  position: relative;
+  display: inline-block;
+  color: #f4f6fb;
+  -webkit-text-fill-color: #f4f6fb;
+}
+.m-hero h1 span::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(100deg, #ff7a6b 0%, #ffbf69 16%, #ffe66d 32%, #6ee7b7 48%, #5dc8ff 64%, #a78bfa 80%, #ff8fd8 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  animation: hero-rainbow 9s linear infinite, hero-breathe 6s ease-in-out infinite;
+}
+@keyframes hero-rainbow {
+  from { background-position: 0% 50%; }
+  to { background-position: 220% 50%; }
+}
+@keyframes hero-breathe {
+  0%, 100% { opacity: .9; }
+  50% { opacity: 1; }
+}
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .m-hero h1 span::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-hero h1 span::after { animation: none; background-position: 50% 50%; opacity: 1; }
+}
 .m-hero p { margin: 21px 0 0; color: var(--muted); font-size: 15px; font-weight: 300; line-height: 1.85; }
 .m-hero p, .m-manifesto p, .m-feature p, .m-cover > p, .m-finale p { overflow-wrap: anywhere; }
 .m-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 26px; }

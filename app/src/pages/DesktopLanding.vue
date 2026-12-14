@@ -133,7 +133,7 @@ onBeforeUnmount(() => {
       <div class="hero-veil"></div>
       <div class="wrap hero-inner">
         <div class="hero-kicker">Memorize · Ascend · Transcend</div>
-        <h1 class="hero-title">神也<span class="row2">背单词</span></h1>
+        <h1 class="hero-title">神也<span class="row2" data-text="背单词">背单词</span></h1>
         <p class="hero-sub">给中文备考者的极简背词工具。没有注册、没有每日目标，只有词书与十词一组，翻开就背。</p>
         <div class="hero-actions">
           <button class="cta-main" type="button" @click="goShelf">现在就试试 <span class="a">→</span></button>
@@ -307,7 +307,41 @@ onBeforeUnmount(() => {
 .hero-kicker { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .34em; color: var(--muted); text-transform: uppercase; margin-bottom: clamp(20px, 3vh, 34px); }
 .hero-kicker::before { content: ""; width: 38px; height: 1px; background: var(--accent); opacity: .8; }
 .hero-title { font-family: var(--font-serif); font-weight: 900; letter-spacing: -.01em; line-height: 1.02; font-size: clamp(58px, 10.5vw, 158px); text-shadow: 0 4px 60px rgba(0,0,0,.55); }
-.hero-title .row2 { display: block; color: transparent; background: linear-gradient(100deg, #cfe0ff, #ffffff 42%, #d9ccff); -webkit-background-clip: text; background-clip: text; }
+.hero-title .row2 {
+  position: relative;
+  display: block;
+  color: #f4f6fb;
+  -webkit-text-fill-color: #f4f6fb;
+}
+.hero-title .row2::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(100deg, #ff7a6b 0%, #ffbf69 16%, #ffe66d 32%, #6ee7b7 48%, #5dc8ff 64%, #a78bfa 80%, #ff8fd8 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  animation: hero-rainbow 9s linear infinite, hero-breathe 6s ease-in-out infinite;
+}
+@keyframes hero-rainbow {
+  from { background-position: 0% 50%; }
+  to { background-position: 220% 50%; }
+}
+@keyframes hero-breathe {
+  0%, 100% { opacity: .9; }
+  50% { opacity: 1; }
+}
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-title .row2::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-title .row2::after { animation: none; background-position: 50% 50%; opacity: 1; }
+}
 .hero-sub { margin-top: clamp(22px, 3.4vh, 34px); max-width: 520px; color: var(--muted); font-size: clamp(14px, 1.5vw, 18px); font-weight: 300; line-height: 1.85; }
 .hero-actions { margin-top: clamp(28px, 4vh, 42px); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .cta-main { display: inline-flex; align-items: center; gap: 12px; padding: 16px 34px; border-radius: 100px; border: 0; background: var(--ink); color: #0b0d12; font-weight: 700; font-size: 15px; letter-spacing: .01em; transition: transform .35s var(--ease), box-shadow .35s var(--ease); cursor: pointer; }
