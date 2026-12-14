@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 
 def envVersionCode = System.getenv("APP_VERSION_CODE")
 def envVersionName = System.getenv("APP_VERSION_NAME")
-def releaseVersionName = envVersionName ?: "0.6.6"
+def releaseVersionName = envVersionName ?: "0.6.7"
 if (releaseVersionName.startsWith("v")) {
     releaseVersionName = releaseVersionName.substring(1)
 }
@@ -14,7 +14,7 @@ android {
         applicationId "com.shorthand.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode(envVersionCode ? envVersionCode.toInteger() : 17)
+        versionCode(envVersionCode ? envVersionCode.toInteger() : 18)
         versionName releaseVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

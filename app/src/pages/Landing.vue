@@ -153,7 +153,7 @@ onBeforeUnmount(() => {
     <section class="manifesto" id="meaning">
       <div class="wrap">
         <div class="eyebrow">Why god also memorizes</div>
-        <p>背单词不该是<br>一件苦差事。<em>翻开书，认识就标熟，</em>让每一个词，走成通往神明的台阶。</p>
+        <p>背单词不该是<br>一件苦差事。<em>翻开书，现在就开始，</em>让每一个词，走成通往神明的台阶。</p>
         <div class="foot">
           <div><h4>极简，是一种尊重</h4><span>没有冗余目标与打卡焦虑，把注意力还给词本身。</span></div>
           <div><h4>十词一组，恰到好处</h4><span>按词书随机抽取，一组即一段旅程，不压垮也不敷衍。</span></div>
@@ -180,8 +180,8 @@ onBeforeUnmount(() => {
         </div>
         <div class="feat-row">
           <div class="feat-no">03</div>
-          <div class="feat-h"><small>Offline audio</small>离线朗读 · 英美双音</div>
-          <div class="feat-d">英美音标同时呈现，点击喇叭即可朗读。<b>音频随词书离线可用</b>，通勤、飞行、断网，都能听见这个词。</div>
+          <div class="feat-h"><small>Dual phonetics</small>英美双音 · 在线朗读</div>
+          <div class="feat-d">英美音标同时呈现，点击喇叭即可朗读。<b>音频由服务端提供，需要联网加载。</b></div>
         </div>
       </div>
     </section>
