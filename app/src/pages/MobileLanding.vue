@@ -263,37 +263,61 @@ onBeforeUnmount(() => {
 .m-hero h1 span {
   position: relative;
   display: inline-block;
+  isolation: isolate;
   color: #f4f6fb;
   -webkit-text-fill-color: #f4f6fb;
+}
+.m-hero h1 span::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(100deg, #ff9274 0%, #ffd679 25%, #9fe3c1 50%, #82c7ff 75%, #c0a9ff 100%);
+  background-size: 180% 100%;
+  background-position: 50% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: blur(24px);
+  opacity: .18;
+  transform: translateZ(0);
+  text-shadow: none;
+  animation: hero-glow 8s ease-in-out infinite;
 }
 .m-hero h1 span::after {
   content: attr(data-text);
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
   white-space: nowrap;
   color: transparent;
-  background: linear-gradient(100deg, #ff7a6b 0%, #ffbf69 16%, #ffe66d 32%, #6ee7b7 48%, #5dc8ff 64%, #a78bfa 80%, #ff8fd8 100%);
-  background-size: 220% 100%;
+  background: linear-gradient(100deg, #ff9274 0%, #ffd679 25%, #9fe3c1 50%, #82c7ff 75%, #c0a9ff 100%);
+  background-size: 180% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: none;
-  animation: hero-rainbow 9s linear infinite, hero-breathe 6s ease-in-out infinite;
+  animation: hero-rainbow 16s ease-in-out infinite alternate;
 }
 @keyframes hero-rainbow {
   from { background-position: 0% 50%; }
-  to { background-position: 220% 50%; }
+  to { background-position: 100% 50%; }
 }
-@keyframes hero-breathe {
-  0%, 100% { opacity: .9; }
-  50% { opacity: 1; }
+@keyframes hero-glow {
+  0%, 100% { opacity: .18; }
+  50% { opacity: .38; }
 }
 @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .m-hero h1 span::before,
   .m-hero h1 span::after { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .m-hero h1 span::after { animation: none; background-position: 50% 50%; opacity: 1; }
+  .m-hero h1 span::before { animation: none; opacity: .22; }
+  .m-hero h1 span::after { animation: none; background-position: 50% 50%; }
 }
 .m-hero p { margin: 21px 0 0; color: var(--muted); font-size: 15px; font-weight: 300; line-height: 1.85; }
 .m-hero p, .m-manifesto p, .m-feature p, .m-cover > p, .m-finale p { overflow-wrap: anywhere; }
