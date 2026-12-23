@@ -120,6 +120,13 @@ function when(v: string | undefined) {
   return (v || '-').replace('T', ' ').slice(0, 16)
 }
 
+function meaningLines(w: any) {
+  const lines = String(w?.meaning || '').split('\n')
+  const pos = String(w?.pos || '').trim()
+  if (pos && lines.length && lines[0].startsWith(pos)) lines[0] = lines[0].slice(pos.length).trimStart()
+  return lines
+}
+
 onMounted(load)
 </script>
 
@@ -146,33 +153,33 @@ onMounted(load)
       </div>
       <button class="btn" type="button" @click="search">搜索</button>
       <span class="sp"></span>
-      <span class="muted" style="font-size:11px">共 {{ total }} 条 · 释义一行一个词性</span>
+      <span class="muted" style="font-size:11px">共 {{ total.toLocaleString() }} 条 · 释义一行一个词性</span>
     </div>
 
     <section class="glass">
-      <div class="panel-head"><h3>词条列表</h3><span class="micro">WORDS · {{ total }}</span></div>
+      <div class="panel-head"><h3>词条列表</h3><span class="micro">WORDS · {{ total.toLocaleString() }}</span></div>
       <div class="tbl-wrap" style="margin-top:10px" :class="{ loading }">
         <table class="tbl">
           <thead>
             <tr><th>单词</th><th>音标 UK / US</th><th>词性</th><th>释义</th><th>例句</th><th>音频</th><th class="n">更新</th><th class="n">操作</th></tr>
           </thead>
           <tbody>
-            <tr v-for="w in rows" :key="w.id">
+            <tr v-for="w in rows" :key="w.id" class="word-row" @click="openEdit(w)">
               <td><span class="cell-word">{{ w.word }}</span></td>
               <td class="mono"><div>{{ w.phoneticUk || '—' }}</div><div class="muted">{{ w.phoneticUs || '—' }}</div></td>
               <td class="mono">{{ w.pos || '—' }}</td>
-              <td class="meaning-cell"><span v-for="(line, i) in (w.meaning || '').split('\n').slice(0, 3)" :key="i" class="meaning-line">{{ line }}</span><span v-if="(w.meaning || '').split('\n').length > 3" class="muted">…</span></td>
+              <td class="meaning-cell"><span v-for="(line, i) in meaningLines(w).slice(0, 3)" :key="i" class="meaning-line">{{ line }}</span><span v-if="meaningLines(w).length > 3" class="muted">…</span></td>
               <td class="example-cell">{{ w.exampleEn || '—' }}<span v-if="w.exampleCn" class="muted">{{ w.exampleCn }}</span></td>
               <td>
-                <audio v-if="w.audioUrl" :src="w.audioUrl" controls preload="none" class="mini-audio"></audio>
+                <audio v-if="w.audioUrl" :src="w.audioUrl" controls preload="none" class="mini-audio" @click.stop></audio>
                 <span v-else class="tag mut" style="height:22px">缺音频</span>
-                <button class="link-btn" type="button" @click="pickAudio(w)">{{ w.audioUrl ? '替换' : '上传' }}</button>
+                <button class="link-btn" type="button" @click.stop="pickAudio(w)">{{ w.audioUrl ? '替换' : '上传' }}</button>
               </td>
               <td class="n mono muted">{{ when(w.updateTime) }}</td>
               <td>
                 <div class="row-actions">
-                  <button class="icon-btn" title="编辑" type="button" @click="openEdit(w)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg></button>
-                  <button class="icon-btn danger" title="删除" type="button" @click="remove(w)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button>
+                  <button class="icon-btn" title="编辑" type="button" @click.stop="openEdit(w)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg></button>
+                  <button class="icon-btn danger" title="删除" type="button" @click.stop="remove(w)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button>
                 </div>
               </td>
             </tr>
@@ -181,7 +188,7 @@ onMounted(load)
         </table>
       </div>
       <div class="tbl-foot">
-        <span>第 {{ (pageNo - 1) * pageSize + 1 }}–{{ Math.min(pageNo * pageSize, total) }} 条 · 共 {{ total }} 条 · GET /api/admin/words?pageNo={{ pageNo }}&amp;pageSize={{ pageSize }}</span>
+        <span>第 {{ (pageNo - 1) * pageSize + 1 }}–{{ Math.min(pageNo * pageSize, total).toLocaleString() }} 条 · 共 {{ total.toLocaleString() }} 条 · GET /api/admin/words?pageNo={{ pageNo }}&amp;pageSize={{ pageSize }}</span>
         <div class="pager">
           <button :disabled="pageNo <= 1" @click="goPage(pageNo - 1)">‹</button>
           <button class="on">{{ pageNo }}</button>
@@ -230,6 +237,7 @@ onMounted(load)
 
 <style scoped>
 .meaning-cell { white-space: normal; min-width: 240px; max-width: 420px; line-height: 1.55; }
+.word-row { cursor: pointer; }
 .meaning-line { display: block; }
 .example-cell { white-space: normal; min-width: 220px; max-width: 380px; line-height: 1.45; font-size: 11.5px; }
 .example-cell .muted { display: block; font-size: 10.5px; }

@@ -28,7 +28,7 @@ input,select,textarea{font-family:inherit}
 body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
   background-image:radial-gradient(rgba(255,255,255,.08) .6px,transparent .7px);background-size:3px 3px;mix-blend-mode:overlay}
 
-.app{position:relative;z-index:1;display:grid;grid-template-columns:78px minmax(0,1fr);gap:18px;max-width:1440px;margin:0 auto;padding:18px 26px 16px}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:78px minmax(0,1fr);gap:18px;width:100%;max-width:none;margin:0 auto;padding:18px 26px 16px}
 
 /* dock */
 .dock{position:sticky;top:18px;height:calc(100vh - 36px);min-height:660px;max-height:900px;border-radius:28px;padding:16px 0 14px;
