@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ElMessage } from 'element-plus'
+import { toast } from '../ui/toast'
 
 const http = axios.create({
   baseURL: '/api',
@@ -17,7 +17,7 @@ http.interceptors.response.use(
     if (response.config.responseType === 'blob') return response
     const body = response.data
     if (body && body.code !== 0) {
-      ElMessage.error(body.message || '请求失败')
+      toast(body.message || '请求失败')
       if (body.code === 401) {
         localStorage.removeItem('admin_token')
         window.location.href = '/admin/login'
@@ -27,7 +27,7 @@ http.interceptors.response.use(
     return body ? body.data : null
   },
   (error) => {
-    ElMessage.error(error.response?.data?.message || '网络开小差了')
+    toast(error.response?.data?.message || '网络开小差了')
     return Promise.reject(error)
   }
 )

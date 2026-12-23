@@ -1,27 +1,49 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { createWord, deleteWord, listWords, updateWord, uploadWordAudio } from '../api/admin'
+import BaseDrawer from '../components/BaseDrawer.vue'
+import { confirmDialog } from '../ui/confirm'
+import { toast } from '../ui/toast'
 
 const rows = ref<any[]>([])
 const total = ref(0)
 const pageNo = ref(1)
-const pageSize = ref(20)
+const pageSize = 20
 const keyword = ref('')
 const loading = ref(false)
 const drawer = ref(false)
 const editing = ref<number | null>(null)
+const audioTarget = ref<any>(null)
+const audioInput = ref<HTMLInputElement | null>(null)
 const form = reactive({ word: '', phoneticUk: '', phoneticUs: '', pos: '', meaning: '', exampleEn: '', exampleCn: '' })
+
+const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
+const editingRow = computed(() => rows.value.find((r) => r.id === editing.value) || null)
 
 async function load() {
   loading.value = true
   try {
-    const res = await listWords(pageNo.value, pageSize.value, keyword.value)
+    const res = await listWords(pageNo.value, pageSize, keyword.value)
     rows.value = res.records || []
     total.value = res.total || 0
+    if (!rows.value.length && pageNo.value > 1) {
+      pageNo.value = Math.max(1, pageCount.value)
+      await load()
+    }
   } finally {
     loading.value = false
   }
+}
+
+function search() {
+  pageNo.value = 1
+  load()
+}
+
+function goPage(n: number) {
+  if (n < 1 || n > pageCount.value || n === pageNo.value) return
+  pageNo.value = n
+  load()
 }
 
 function openCreate() {
@@ -33,7 +55,7 @@ function openCreate() {
 function openEdit(row: any) {
   editing.value = row.id
   Object.assign(form, {
-    word: row.word,
+    word: row.word || '',
     phoneticUk: row.phoneticUk || '',
     phoneticUs: row.phoneticUs || '',
     pos: row.pos || '',
@@ -45,46 +67,57 @@ function openEdit(row: any) {
 }
 
 async function save() {
-  if (!form.word || !form.meaning) return ElMessage.warning('单词和释义必填')
+  if (!form.word.trim() || !form.meaning.trim()) {
+    toast('单词和释义必填')
+    return
+  }
   if (editing.value) await updateWord(editing.value, { ...form })
   else await createWord({ ...form })
   drawer.value = false
-  ElMessage.success('已保存')
+  toast('已保存')
   await load()
 }
 
 async function remove(row: any) {
-  await ElMessageBox.confirm(`删除「${row.word}」？`, '确认删除', { type: 'warning' })
+  const yes = await confirmDialog(`删除「${row.word}」？`, { title: '确认删除', confirmText: '删除', danger: true })
+  if (!yes) return
   await deleteWord(row.id)
-  ElMessage.success('已删除')
+  toast('已删除')
   await load()
 }
 
-async function uploadAudio(row: any, options: any) {
-  const file = options.file as File
-  if (!file) return
+function pickAudio(row: any) {
+  audioTarget.value = row
+  audioInput.value?.click()
+}
+
+async function onAudioFile(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  const row = audioTarget.value
+  if (!file || !row) return
   if (!/\.(mp3|wav)$/i.test(file.name)) {
-    ElMessage.warning('只支持 MP3 或 WAV 文件')
-    options.onError?.(new Error('not mp3 or wav'))
+    toast('只支持 MP3 或 WAV 文件')
+    input.value = ''
+    return
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    toast('音频文件不能超过 5MB')
+    input.value = ''
     return
   }
   try {
     await uploadWordAudio(row.id, file)
-    ElMessage.success('音频已替换')
-    options.onSuccess?.({})
+    toast('音频已替换')
     await load()
-  } catch (e) {
-    options.onError?.(e)
+  } finally {
+    input.value = ''
+    audioTarget.value = null
   }
 }
 
-function uploadFor(row: any) {
-  return (opts: any) => uploadAudio(row, opts)
-}
-
-function search() {
-  pageNo.value = 1
-  load()
+function when(v: string | undefined) {
+  return (v || '-').replace('T', ' ').slice(0, 16)
 }
 
 onMounted(load)
@@ -92,77 +125,114 @@ onMounted(load)
 
 <template>
   <div class="page">
-    <div class="toolbar">
-      <el-input v-model="keyword" placeholder="搜索单词 / 释义" style="width: 300px" clearable @keyup.enter="search" />
-      <el-button @click="search">搜索</el-button>
-      <span class="hint">共 {{ total }} 条 · 释义一行一个词性</span>
-      <el-button type="primary" @click="openCreate">新增词条</el-button>
-    </div>
-    <div class="panel" v-loading="loading">
-      <table>
-        <thead><tr><th>单词</th><th>音标</th><th>释义</th><th>音频</th><th>更新</th><th class="right">操作</th></tr></thead>
-        <tbody>
-          <tr v-for="w in rows" :key="w.id">
-            <td><b>{{ w.word }}</b></td>
-            <td class="mono">{{ w.phoneticUk || w.phoneticUs || '-' }}</td>
-            <td class="meaning"><span v-for="(line, i) in (w.meaning || '').split('\n')" :key="i" class="line">{{ line }}</span></td>
-            <td class="audio-cell">
-              <audio v-if="w.audioUrl" :src="w.audioUrl" controls preload="none" class="audio"></audio>
-              <span v-else class="mono">无</span>
-              <el-upload :show-file-list="false" :http-request="uploadFor(w)" accept=".mp3,.wav,audio/mpeg,audio/wav">
-                <el-button link>{{ w.audioUrl ? '替换' : '上传' }}</el-button>
-              </el-upload>
-            </td>
-            <td class="mono">{{ (w.updateTime || '').replace('T', ' ').slice(0, 16) }}</td>
-            <td class="right"><el-button link @click="openEdit(w)">编辑</el-button><el-button link @click="remove(w)">删除</el-button></td>
-          </tr>
-          <tr v-if="!rows.length"><td colspan="6" class="empty">没有词条</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="pager">
-      <el-button :disabled="pageNo <= 1" @click="pageNo--; load()">上一页</el-button>
-      <span class="mono">{{ pageNo }} / {{ Math.max(1, Math.ceil(total / pageSize)) }}</span>
-      <el-button :disabled="pageNo * pageSize >= total" @click="pageNo++; load()">下一页</el-button>
+    <div class="view-head">
+      <div>
+        <div class="eyebrow">数据 · WORDS</div>
+        <h2 class="page-title">词条<em>Words</em></h2>
+        <p class="page-sub">单词的拼写、音标、释义、例句与发音音频。点任意一行打开编辑抽屉，改动即时可见。</p>
+      </div>
+      <div class="head-side">
+        <span class="api-tag"><b>GET</b><span>/api/admin/words?pageNo&amp;pageSize&amp;keyword</span></span>
+        <button class="btn primary" type="button" @click="openCreate">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>新增词条
+        </button>
+      </div>
     </div>
 
-    <el-drawer v-model="drawer" :title="editing ? '编辑词条' : '新增词条'" size="480px">
-      <el-form label-position="top">
-        <el-form-item label="单词"><el-input v-model="form.word" placeholder="abandon" /></el-form-item>
-        <div class="two">
-          <el-form-item label="英式音标"><el-input v-model="form.phoneticUk" placeholder="/əˈbændən/" /></el-form-item>
-          <el-form-item label="美式音标"><el-input v-model="form.phoneticUs" placeholder="/əˈbændən/" /></el-form-item>
+    <div class="toolbar">
+      <div class="search" style="min-width:300px">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input v-model="keyword" type="text" placeholder="搜索单词 / 释义…" @keyup.enter="search" />
+      </div>
+      <button class="btn" type="button" @click="search">搜索</button>
+      <span class="sp"></span>
+      <span class="muted" style="font-size:11px">共 {{ total }} 条 · 释义一行一个词性</span>
+    </div>
+
+    <section class="glass">
+      <div class="panel-head"><h3>词条列表</h3><span class="micro">WORDS · {{ total }}</span></div>
+      <div class="tbl-wrap" style="margin-top:10px" :class="{ loading }">
+        <table class="tbl">
+          <thead>
+            <tr><th>单词</th><th>音标 UK / US</th><th>词性</th><th>释义</th><th>例句</th><th>音频</th><th class="n">更新</th><th class="n">操作</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="w in rows" :key="w.id">
+              <td><span class="cell-word">{{ w.word }}</span></td>
+              <td class="mono"><div>{{ w.phoneticUk || '—' }}</div><div class="muted">{{ w.phoneticUs || '—' }}</div></td>
+              <td class="mono">{{ w.pos || '—' }}</td>
+              <td class="meaning-cell"><span v-for="(line, i) in (w.meaning || '').split('\n').slice(0, 3)" :key="i" class="meaning-line">{{ line }}</span><span v-if="(w.meaning || '').split('\n').length > 3" class="muted">…</span></td>
+              <td class="example-cell">{{ w.exampleEn || '—' }}<span v-if="w.exampleCn" class="muted">{{ w.exampleCn }}</span></td>
+              <td>
+                <audio v-if="w.audioUrl" :src="w.audioUrl" controls preload="none" class="mini-audio"></audio>
+                <span v-else class="tag mut" style="height:22px">缺音频</span>
+                <button class="link-btn" type="button" @click="pickAudio(w)">{{ w.audioUrl ? '替换' : '上传' }}</button>
+              </td>
+              <td class="n mono muted">{{ when(w.updateTime) }}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-btn" title="编辑" type="button" @click="openEdit(w)"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg></button>
+                  <button class="icon-btn danger" title="删除" type="button" @click="remove(w)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!rows.length"><td colspan="8"><div class="empty">没有词条</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-foot">
+        <span>第 {{ (pageNo - 1) * pageSize + 1 }}–{{ Math.min(pageNo * pageSize, total) }} 条 · 共 {{ total }} 条 · GET /api/admin/words?pageNo={{ pageNo }}&amp;pageSize={{ pageSize }}</span>
+        <div class="pager">
+          <button :disabled="pageNo <= 1" @click="goPage(pageNo - 1)">‹</button>
+          <button class="on">{{ pageNo }}</button>
+          <button :disabled="pageNo >= pageCount" @click="goPage(pageNo + 1)">›</button>
         </div>
-        <el-form-item label="首个词性"><el-input v-model="form.pos" placeholder="v." /></el-form-item>
-        <el-form-item label="释义（一行一个词性）">
-          <el-input v-model="form.meaning" type="textarea" :rows="6" placeholder="v. 放弃；遗弃&#10;n. 放任；狂热" />
-        </el-form-item>
-        <el-form-item label="英文例句"><el-input v-model="form.exampleEn" type="textarea" :rows="2" /></el-form-item>
-        <el-form-item label="例句翻译"><el-input v-model="form.exampleCn" type="textarea" :rows="2" /></el-form-item>
-      </el-form>
-      <template #footer><el-button @click="drawer = false">取消</el-button><el-button type="primary" @click="save">保存</el-button></template>
-    </el-drawer>
+      </div>
+    </section>
+
+    <input ref="audioInput" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" hidden @change="onAudioFile" />
+
+    <BaseDrawer :open="drawer" :title="editing ? '编辑词条' : '新增词条'" @close="drawer = false">
+      <template #sub>
+        <span class="api-tag"><b v-if="editing">PUT</b><b v-else>POST</b><span>{{ editing ? `/api/admin/words/${editing}` : '/api/admin/words' }}</span></span>
+        <span v-if="editing" class="mono">#{{ editing }}</span>
+      </template>
+      <form @submit.prevent="save">
+        <div class="form-row"><label>单词 word</label><input v-model="form.word" class="field" placeholder="abandon" /></div>
+        <div class="form-grid">
+          <div class="form-row"><label>英式音标 phoneticUk</label><input v-model="form.phoneticUk" class="field" placeholder="/əˈbændən/" /></div>
+          <div class="form-row"><label>美式音标 phoneticUs</label><input v-model="form.phoneticUs" class="field" placeholder="/əˈbændən/" /></div>
+        </div>
+        <div class="form-row"><label>词性 pos</label><input v-model="form.pos" class="field" placeholder="v." /></div>
+        <div class="form-row"><label>释义 meaning（一行一个词性）</label><textarea v-model="form.meaning" class="field" rows="6" placeholder="v. 放弃；遗弃&#10;n. 放任；狂热"></textarea></div>
+        <div class="form-row"><label>英文例句 exampleEn</label><textarea v-model="form.exampleEn" class="field" rows="2"></textarea></div>
+        <div class="form-row"><label>例句翻译 exampleCn</label><textarea v-model="form.exampleCn" class="field" rows="2"></textarea></div>
+
+        <div v-if="editing" class="d-sec">
+          <div class="lbl">音频 · POST /api/admin/words/{{ editing }}/audio</div>
+          <div class="row">
+            <audio v-if="editingRow?.audioUrl" :src="editingRow.audioUrl" controls preload="none" class="mini-audio"></audio>
+            <span v-else class="tag mut">暂无音频</span>
+            <button class="btn sm" type="button" @click="pickAudio(editingRow)">上传 / 替换音频</button>
+            <span class="muted" style="font-size:10px">MP3 / WAV · ≤5MB</span>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <span class="sp">WordSaveBo 字段完整对齐</span>
+          <button class="btn" type="button" @click="drawer = false">取消</button>
+          <button class="btn primary" type="submit">保存修改</button>
+        </div>
+      </form>
+    </BaseDrawer>
   </div>
 </template>
 
 <style scoped>
-.page { display: flex; flex-direction: column; gap: 14px; }
-.toolbar { display: flex; align-items: center; gap: 10px; }
-.toolbar .el-button:last-child { margin-left: auto; }
-.hint { font-size: 11px; color: var(--muted); }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-height: 100px; }
-table { width: 100%; border-collapse: collapse; }
-th { text-align: left; font-size: 9px; letter-spacing: .1em; color: var(--muted); font-weight: 500; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-td { padding: 12px 16px; font-size: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: #f8f9fb; }
-.mono { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-.meaning { color: var(--muted); max-width: 460px; }
-.audio-cell { min-width: 190px; }
-.audio { width: 150px; height: 30px; display: block; margin-bottom: 2px; }
-.line { display: block; line-height: 1.6; }
-.right { text-align: right; white-space: nowrap; }
-.empty { text-align: center; color: var(--muted); padding: 34px; }
-.pager { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.meaning-cell { white-space: normal; min-width: 240px; max-width: 420px; line-height: 1.55; }
+.meaning-line { display: block; }
+.example-cell { white-space: normal; min-width: 220px; max-width: 380px; line-height: 1.45; font-size: 11.5px; }
+.example-cell .muted { display: block; font-size: 10.5px; }
+.mini-audio { width: 118px; height: 28px; display: block; margin-bottom: 2px; }
+.link-btn { padding: 0; }
 </style>

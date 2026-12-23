@@ -1,0 +1,84 @@
+# Shorthand 交接文档
+
+> 最后更新：2026-12-23 20:45 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · 提交前 HEAD `f4a5559` · 本次改动待提交 + `.memsearch/`（未跟踪）
+> 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
+
+## 状态板
+
+| 字段 | 值 |
+|---|---|
+| 状态 | 进行中 |
+| 当前任务 | 管理后台重构：提交、推送并部署到服务器（用户已确认） |
+| 下一步 | 等 GitHub Actions `deploy-shorthand` 成功 → 线上验证 → 标记已完成 |
+| 阻塞 | 无 |
+| 最后更新 | 2026-12-23 20:45 |
+
+状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
+**任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
+
+## 怎么接手
+
+1. 先读 `AGENTS.md`（每个新窗口自动加载）：工作约定和「踩坑记录」在那里。
+2. 再读本文件的「状态板」「这是什么」「验证」「工作方式」。
+3. 动手前看 `git -C E:\111_suji log --oneline -10` 和 `git -C E:\111_suji status --short`。
+4. 完成后：更新状态板；新坑追加到 `AGENTS.md`。
+
+## 这是什么
+
+Shorthand（界面名「神也背单词」）——一个背单词 App（Vue 3 + Vant + Capacitor）和一个单管理员管理后台（Vue 3 + Vite + TS），后端是 Spring Boot 3.2 + MySQL 8 单体。用户端与后台共用一套 REST API。
+
+| 目录 | 说明 |
+|---|---|
+| `admin/` | 管理后台（Vue 3 + Vite + TS，base `/admin/`）——**本次只改这里** |
+| `app/` | 用户端（Vue 3 + Vant，Android + Web） |
+| `server/` | Spring Boot 后端，8 个 admin Controller / 28 个接口 |
+| `prototype/admin-next/` | 本次 UI 原型（纯静态 HTML，`PROMPT.md` 是设计说明，本地私有） |
+| `docs/` | 本地文档（`05-开发大纲与进度.md` 是长期进度入口，gitignore） |
+| `db/schema.sql` | 表结构 |
+
+### 当前任务：管理后台重构（2026-12-23 起）
+
+- 在现有 `admin/` 原地重构，保留 Vue 3 + Router + 现有 API 层与全部真实功能。
+- 9 页全量：总览、词书、词条、导入、用户、反馈、公告、系统、登录（路由 `/system` 为新增）。
+- 视觉以 `prototype/admin-next` 的 A 主题 Liquid Glass 为准：近黑底 #05070B + 极光 + 磨砂玻璃 + 极光青；无暖金、无宋体。
+- 全端响应式：1440 基准之外，窄屏（平板 / 手机）也要可用（dock 折叠，表格可横向滚动）。
+- 数据必须走真实接口；原型里的演示数字只是占位。词书难度按线上 1–10（原型写 1–5，不用）。
+- 无后端支撑的 EXT 不落到业务页，只在系统页「扩展接口建议」里留名单；唯一例外 EXT-04 导入模板改前端生成下载（按现行 7 列）。
+
+## 验证
+
+```powershell
+cd E:\111_suji\admin
+npm run typecheck
+npm run build
+```
+
+- 改完 `admin/` 至少跑 typecheck + build；再抽 1440×900 与 390×844 做截图自检，确认无溢出、重叠、截断、JS 报错。没跑就写「未验证」。
+- 查看现有接口字段以 `server/src/main/java/com/shorthand/controller/admin/*.java` 为准，不允许发明既有接口的路径或字段。
+- 2026-12-23 结果：`npm run typecheck` ✓、`npm run build` ✓（1841 modules）；1440×900 与 390×844 全页截图自检通过，无横向溢出、无 JS 错误；新建词书 / 编辑词条抽屉 / 反馈详情 / 新建用户 / 新建公告 5 个交互检查通过。
+
+## 工作方式
+
+1. 用户中文提需求；缺信息 / 需要用户操作时马上问，不要猜。回复用中文。
+2. 动手前先讨论方案，用户确认后执行。只改任务相关文件，不动无关代码。
+3. 进展按 `AGENTS.md` 的「工作约定」实时写回本文件状态板。
+4. 汇报：改了哪些文件、为什么、验证结果（没跑就说未验证）。
+5. 用户说提交才 commit / push；不擅自打 tag。
+6. 新坑追加到 `AGENTS.md`「踩坑记录（精简）」，一行一条：`现象 → 原因 → 解法`。
+
+## 环境
+
+- 工作区：`E:\111_suji`；仓库：`WxhnQuXihe/Quick-Word-Memorization`（branch `main`）。
+- 本地端口：后端 8081（`cd server && mvn spring-boot:run`）· 后台 5174（`cd admin && npm run dev`）· 用户端 5173。
+- 线上：`47.95.66.191:8082`（Nginx，`/admin/` 是管理后台）。
+- 本地私有目录（已在 `.gitignore`）：`docs/`、`prototype/`、`wordbooks/`、`deploy/`、`_artifacts/` 等。
+- PowerShell 读中文文件用 `-Encoding UTF8`；`git status` 里的 `.memsearch/` 是本地记忆目录，别提交。
+
+## 更新记录
+
+| 时间 | 事项 |
+|---|---|
+| 2026-12-23 19:32 | 创建交接文档；确认管理后台重构：`admin/` 原地、9 页全量、全端响应式、难度 1–10、EXT 精简 |
+| 2026-12-23 20:24 | 管理后台重构完成：9 页 + 系统页 + 全端响应式；typecheck/build 通过；截图与交互自检通过；状态改「待验证」 |
+| 2026-12-23 20:45 | 用户确认推送：进入 commit / push / GitHub Actions 部署 |

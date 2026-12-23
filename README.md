@@ -51,7 +51,7 @@
 |---|---|
 | 用户端 | Vue 3.5 + Vite + TypeScript + Pinia + Vue Router 4 + Vant 4，自研 Design Token |
 | App 壳 | Capacitor 6（Android 为主，iOS 工程保留不维护） |
-| 管理后台 | Vue 3.5 + Vite + TypeScript + Element Plus 2.9 |
+| 管理后台 | Vue 3.5 + Vite + TypeScript（A · Liquid Glass 自研组件） |
 | 服务端 | Spring Boot 3.2.12 / Java 17，MyBatis-Plus 3.5.7，EasyExcel，Knife4j 4.5.0，Lombok |
 | 数据库 | MySQL 8（库名 `shorthand`，`utf8mb4_unicode_ci`） |
 | 单词音频 | Kokoro-82M ONNX 离线生成 MP3，Nginx 静态分发 |
@@ -300,7 +300,7 @@ config      → MyBatis-Plus 分页与逻辑删除、CORS、上传目录、token
 
 状态管理只用一个 `stores/auth.ts`（token 存 `localStorage.app_token`），其余都是页面内状态。主题通过 `styles/tokens.css` 的 Design Token 统一（纸感编辑：暖白 `#f5f1e8` / 墨黑 `#1a1713` / 朱砂 `#b4432f`）。
 
-**管理后台 `admin/`**（base `/admin/`，Vite 端口 5174，token 存 `admin_token`）：总览、词书、词条、导入、用户、反馈、公告七个页面，共用 `layouts/AdminLayout.vue` 的左侧 rail 布局，主题为深石墨 + 酸性青柠（`#08090b` / `#c8f560`）。
+**管理后台 `admin/`**（base `/admin/`，Vite 端口 5174，token 存 `admin_token`）：总览、词书、词条、导入、用户、反馈、公告、系统八个页面，共用 `layouts/AdminLayout.vue` 的 dock 布局，主题为 A · Liquid Glass（近黑底 `#05070B` + 极光 + 磨砂玻璃 + 极光青）。响应式覆盖 1440 到 390 宽。
 
 两端请求层都是单例 axios：`baseURL = '/api'`，请求拦截注入 Bearer token，响应拦截判定 `code !== 0` 并处理 401。
 
