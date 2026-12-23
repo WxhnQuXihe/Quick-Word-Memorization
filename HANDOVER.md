@@ -1,18 +1,18 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-23 21:32 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `47e9e37` · 已推送 origin/main · 有未提交修正 · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-23 21:39 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `eebae89` · 已推送 origin/main · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
 
 | 字段 | 值 |
 |---|---|
-| 状态 | 进行中 |
-| 当前任务 | 宽屏显示修正：解除 `.app` 的 1440 上限；词条页释义去重 / 千分位 / 整行可点开编辑 |
-| 下一步 | 提交 → push → 等 deploy-shorthand → 线上验证 |
+| 状态 | 已完成 |
+| 当前任务 | 宽屏显示修正：`eebae89` 已部署成功（deploy-shorthand run 51345255419） |
+| 下一步 | 无；新窗口先读本文件，有新需求再开 |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-23 21:32 |
+| 最后更新 | 2026-12-23 21:39 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -84,3 +84,4 @@ npm run build
 | 2026-12-23 20:45 | 用户确认推送：进入 commit / push / GitHub Actions 部署 |
 | 2026-12-23 20:57 | push 成功 `7c8ae75`；deploy-shorthand run 51337209574 成功；线上 /admin/ 200，已切到新 bundle index-B0ph0r4B.js |
 | 2026-12-23 21:32 | 用户反馈「显示还是不对」：修超宽屏被 max-width:1440 限制；词条页释义去重 / 千分位 / 整行可点开编辑 |
+| 2026-12-23 21:39 | 修正 push 成功 `eebae89`；deploy-shorthand run 51345255419 成功；线上已切 index-CY92q2qz.js |
