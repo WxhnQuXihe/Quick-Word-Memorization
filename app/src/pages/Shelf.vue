@@ -188,8 +188,7 @@ onBeforeUnmount(() => {
   <div ref="root" class="page shelf-page">
     <header class="shelf-hero">
       <div class="shelf-copy">
-        <div class="eyebrow">书桌 · 词书</div>
-        <h1 class="serif">书架</h1>
+        <h1 class="serif">神也背单词</h1>
         <p class="shelf-sub">Hi，{{ auth.name || '神也' }}。即将成神</p>
       </div>
       <div class="shelf-side">
@@ -288,7 +287,7 @@ onBeforeUnmount(() => {
                     <p>第 {{ openedBook.currentRoundNo || 1 }} 轮 · 正在翻阅</p>
                   </div>
                 </div>
-                <div class="page-foot">神也背单词 · 书桌</div>
+                <div class="page-foot">神也背单词</div>
               </section>
 
               <section class="book-page right-page">

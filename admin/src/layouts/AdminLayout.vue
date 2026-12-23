@@ -77,7 +77,6 @@ onUnmounted(() => document.removeEventListener('pointermove', onPointerMove))
       </header>
 
       <router-view />
-      <div class="footer-note">实时数据 · 写操作走真实接口 · SHORTHAND ADMIN</div>
     </div>
   </div>
 </template>

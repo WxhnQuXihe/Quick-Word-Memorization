@@ -189,8 +189,6 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .pager button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 .pager button.on{color:#04131A;background:linear-gradient(180deg,#C9FBFF,#7FE8F5);font-weight:600}
 .pager button:disabled{opacity:.35}
-.footer-note{display:flex;align-items:center;gap:10px;padding:0 4px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--ink-3)}
-.footer-note::before{content:"";width:26px;height:1px;background:rgba(255,255,255,.2)}
 .mini-row{display:flex;align-items:center;gap:11px;height:46px;border-bottom:1px solid var(--line-2)}
 .mini-row:last-child{border-bottom:0}
 .mini-main{flex:1;min-width:0}
@@ -283,7 +281,6 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   .page-title{font-size:32px}
   .page-title em{font-size:18px}
   .tbl{min-width:760px}
-  .footer-note{display:none}
   .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width: 560px){
