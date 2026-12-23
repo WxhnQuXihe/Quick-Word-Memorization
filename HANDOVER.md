@@ -1,18 +1,18 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-23 22:26 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `f56b65e` · 已推送 origin/main · 有未提交修正 · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-23 22:36 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `2ed8347` · 已推送 origin/main · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
 
 | 字段 | 值 |
 |---|---|
-| 状态 | 进行中 |
-| 当前任务 | 删除管理后台底部 footer 文案；用户端书架页头改为「神也背单词」（保留 Hi 用户·即将成神） |
-| 下一步 | typecheck/build → commit + push → deploy 验证 |
+| 状态 | 已完成 |
+| 当前任务 | 删除后台 footer 文案 + 用户端书架页头改「神也背单词」：`2ed8347` 已部署（deploy-shorthand + build-android 均成功） |
+| 下一步 | 无；新窗口先读本文件，有新需求再开 |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-23 22:26 |
+| 最后更新 | 2026-12-23 22:36 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -87,3 +87,4 @@ npm run build
 | 2026-12-23 21:39 | 修正 push 成功 `eebae89`；deploy-shorthand run 51345255419 成功；线上已切 index-CY92q2qz.js |
 | 2026-12-23 22:18 | 用户要求删除底部文字：移除 AdminLayout 的 footer-note（含相关 CSS） |
 | 2026-12-23 22:26 | 用户端 Shelf 页头：去掉「书桌 · 词书 / 书架」改「神也背单词」，保留 Hi 用户·即将成神 |
+| 2026-12-23 22:36 | push 成功 `2ed8347`；deploy-shorthand run 51356222170 success；build-android run 51356222022 success；线上 /admin/ 用 index-DhzSybQC.js |
