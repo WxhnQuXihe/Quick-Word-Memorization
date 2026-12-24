@@ -93,3 +93,7 @@ npm run build
 | 2026-12-24 18:50 | 原型 `prototype/landing-fun/index.html`：去掉「图一乐/别当真」「看它多抽象」，试背卡删假例句；纸白/午夜黑金二合一（`<style id="gala" media="not all">` + `html.gala`，开关原地切换 + 圆形擦除 + `localStorage['landing-mode']` 记忆，默认纸白） |
 | 2026-12-24 19:06 | 落地页移植进生产：新增 `app/src/pages/LandingFun.vue` + `landing-fun/{landing.css,gala.css,landing.ts}`，`Landing.vue` 改为渲染它，删 `DesktopLanding.vue`/`MobileLanding.vue`；视频压到 1.6MB 放 `app/public/landing/hero.mp4`（生产 `/landing/hero.mp4`）。push `214efe0`（漏 add Landing.vue 致首次 CI 失败）→ `10ccaf1`；首次 run 因 Maven Central 429 失败，rerun `51570884305` success；线上首页/视频/双模式切换 headless 复检通过、unmount 样式清理通过 |
 | 2026-12-24 19:45 | 用户纠正「正常版是 landing-lab 原版，由开关切到 fun」：新增 `LandingLab.vue` + `landing-lab/{lab.css,lab.ts}`（移植 lab 16 动效/讲义面板/导览/通行码→`/login`，删词卡假例句、页脚「非线上页面」）；`LandingFun.vue/landing.ts` 去掉纸白模式恒为午夜黑金；`Landing.vue` 按 `landing-mode` 切组件 + 圆形擦除；原型 `landing-lab` 导航换成 Galahhad 开关跳 fun、`landing-fun` 开关跳回 lab（并删固定「整活版→」链接）；资源 `hero-peaks.jpg`/`open-book.jpg` 进 `app/public/landing/`。push `1f66a06`，run 51574022789 success，线上 index-D7twMQNn.js；headless 复检：默认纸白、切整活/切回/记忆/手机 390 无溢出/无报错 |
+
+## 2026-12-24 深夜批次
+- `b32c254`：日夜开关还原 Galahhad 原版（蓝天/云/星空/月坑/3.375em 滑轨圆，`--toggle-size` 15px、手机 13px）；lab 右上角 GitHub 文字链接改纯图标按钮（36px 圆钮，aria-label=GitHub 源码，≤1080px 隐藏）；同改动同步进原型 landing-lab / landing-fun。
+- `864b0f7`：整活卷首屏删除「第 1 话 · 神也亲自下海」角标与 4 个 NEW 标签（原型 + 生产同步）；修复系统处于「减少动态效果」时点「开启全部特效」不生效：LandingFun.vue setup 从 localStorage['fun-force-fx'] 恢复 html.force-fx，landing.ts 的 FORCE 也读该键，unmount 清理 force-fx。
