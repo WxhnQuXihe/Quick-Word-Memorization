@@ -31,7 +31,6 @@ if (!document.getElementById('landing-gala-css')) {
   document.head.appendChild(galaStyle)
 }
 document.documentElement.classList.add('gala')
-try { if (localStorage.getItem('fun-force-fx') === '1') document.documentElement.classList.add('force-fx') } catch { /* 隐私模式忽略 */ }
 if (metaEl) metaEl.setAttribute('content', '#0a0a0d')
 prevColorScheme = document.documentElement.style.colorScheme
 document.documentElement.style.colorScheme = 'light'
@@ -51,7 +50,7 @@ onBeforeUnmount(() => {
   const bs = document.getElementById('landing-base-css'); if (bs) bs.remove()
   const gs = document.getElementById('landing-gala-css'); if (gs) gs.remove()
   baseStyle = null; galaStyle = null
-  document.documentElement.classList.remove('gala', 'rm', 'force-fx')
+  document.documentElement.classList.remove('gala', 'rm')
   if (metaEl) metaEl.setAttribute('content', prevThemeColor || '#F5F1E8')
   document.documentElement.style.colorScheme = prevColorScheme
 })
@@ -349,7 +348,7 @@ onBeforeUnmount(() => {
             <svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M15 1l2.6 11.4L29 15l-11.4 2.6L15 29l-2.6-11.4L1 15l11.4-2.6L15 1z" fill="currentColor" /></svg>
             <span>神也背单词</span>
           </div>
-          <small>神也背单词 · 开关组件改编自 Uiverse「Switch by Galahhad」(MIT)</small>
+          <small>神也背单词</small>
         </div>
         <div class="foot-links">
           <a href="http://godalsoword.top/wiki/" target="_blank" rel="noopener">星河设定集</a>

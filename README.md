@@ -282,7 +282,7 @@ config      → MyBatis-Plus 分页与逻辑删除、CORS、上传目录、token
 | 路由 | 页面 | 说明 |
 |---|---|---|
 | `/login` | Login | 唯一入口，注册入口显式关闭 |
-| `/` | Landing | Web「神也背单词」入口；App 启动重定向到 `/shelf` |
+| `/` | Landing | Web 官网首页，双卷切换（见下）；App 启动重定向到 `/shelf` |
 | `/shelf` | Shelf | 书架、进度、收藏/熟词入口、公告、翻开书本 |
 | `/books/:bookId/words` | AllWords | 全部单词、搜索、点击懒加载释义 |
 | `/study/:bookId` | Study | 背单词主界面 |
@@ -299,6 +299,18 @@ config      → MyBatis-Plus 分页与逻辑删除、CORS、上传目录、token
 - 每个单词右侧有朗读按钮；加载一组后异步预加载 10 条音频（生产库为 MP3，人工替换可用 WAV），音频缺失时隐藏按钮。
 
 状态管理只用一个 `stores/auth.ts`（token 存 `localStorage.app_token`），其余都是页面内状态。主题通过 `styles/tokens.css` 的 Design Token 统一（纸感编辑：暖白 `#f5f1e8` / 墨黑 `#1a1713` / 朱砂 `#b4432f`）。
+
+### 10.1 官网首页：双卷落地页
+
+原型在 `prototype/landing-lab/index.html`（纸白卷）与 `prototype/landing-fun/index.html`（整活卷），全量实现说明见 `prototype/功能实现说明.md`；`prototype/` 是 gitignore 的本地目录。
+
+- **编排** `Landing.vue`：按 `localStorage['landing-mode']` 渲染两卷之一（默认纸白）；右上角 Galahhad 日夜开关触发圆形擦除（`clip-path: circle()` 440ms）后原地切换组件，选择持久化。
+- **纸白卷** `LandingLab.vue` + `landing-lab/{lab.css,lab.ts}`：编辑排版风格，16 个动效（视差、逐字点亮、可变字重、3D 封面流、书页翻开等）；页脚「星河后台」走通行码 `bgnk` → `/login`。
+- **整活卷** `LandingFun.vue` + `landing-fun/{landing.css,gala.css,landing.ts}`：午夜黑金 Midnight Gala，弹幕 / 盖章光标 / Split-flap 翻牌 / 滚动横向分镜 / 惯性甩卡试背等。
+- **硬约束**：两卷动效始终开启，不按 `prefers-reduced-motion` 降级、无「开启特效」按钮；生产模板不含讲义面板 / FX·NEW 标签 / 技术讲解等教学壳内容；文案不出现「图一乐 / 别当真」类自贬措辞；没有例句就不显示例句。
+- **生命周期**：两卷都在 setup 时向 `<head>` 注入自有样式（`?raw`），给 `<html>` 设 `data-theme` / `gala` 并改 meta `theme-color`；`onBeforeUnmount` 全部还原，不污染 `/shelf` 等其它页面。
+- **静态资源**：`app/public/landing/`（hero.mp4、hero-poster.jpg、hero-peaks.jpg、open-book.jpg），构建后随 `/landing/*` 分发。
+- 改原型后要手工同步生产对应文件（CSS 是 `?raw` 整段注入，改 `.css` 即生效；模板里的 `#funSwitch` / `#swContainer` / `#theme-btn` 等 id 是脚本契约，不要动）。
 
 **管理后台 `admin/`**（base `/admin/`，Vite 端口 5174，token 存 `admin_token`）：总览、词书、词条、导入、用户、反馈、公告、系统八个页面，共用 `layouts/AdminLayout.vue` 的 dock 布局，主题为 A · Liquid Glass（近黑底 `#05070B` + 极光 + 磨砂玻璃 + 极光青）。响应式覆盖 1440 到 390 宽。
 

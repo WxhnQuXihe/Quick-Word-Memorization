@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import labCss from './landing-lab/lab.css?raw'
 import { initLab } from './landing-lab/lab'
 
-/* 神也背单词 · 官网落地页（纸白卷 = landing-lab 原版：16 个动效 + 讲义面板）
+/* 神也背单词 · 官网落地页（纸白卷 = landing-lab 原版：16 个动效）
  * 右上角开关拨到「整活」→ 由外层 Landing.vue 圆形擦除切到 LandingFun（午夜黑金）。 */
 
 const emit = defineEmits<{ (e: 'toFun', ev: Event): void }>()
@@ -398,7 +398,7 @@ onBeforeUnmount(() => {
         <svg viewBox="0 0 30 30" fill="none" aria-hidden="true" style="width:24px;height:24px;color:var(--red)"><path d="M15 1l2.6 11.4L29 15l-11.4 2.6L15 29l-2.6-11.4L1 15l11.4-2.6L15 1z" fill="currentColor"/></svg>
         <span>神也背单词</span>
       </div>
-      <small>神也背单词 · 纸白卷 · 开关组件改编自 Uiverse「Switch by Galahhad」(MIT)</small>
+      <small>神也背单词 · 纸白卷</small>
     </div>
     <div class="foot-links">
       <a href="http://godalsoword.top/wiki/" target="_blank" rel="noopener">星河设定集</a>

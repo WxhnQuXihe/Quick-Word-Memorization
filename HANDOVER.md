@@ -1,18 +1,18 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-24 19:45 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `1f66a06` · 已推送 origin/main · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-24 21:45 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `31140f5` · 已推送 origin/main · 有未提交修正 · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
 
 | 字段 | 值 |
 |---|---|
-| 状态 | 已完成 |
-| 当前任务 | 官网落地页二合一改版：白天 = 纸白卷（`LandingLab.vue`，landing-lab 原版 16 个动效），右上角开关圆形擦除切到整活卷（`LandingFun.vue`，午夜黑金），由 `Landing.vue` 用 `localStorage['landing-mode']` 调度；`1f66a06` 已推送并部署（run 51574022789 success；线上 index-D7twMQNn.js） |
-| 下一步 | 无；等用户看完线上效果再提新需求 |
+| 状态 | 进行中 |
+| 当前任务 | 删两卷页脚 Galahhad 署名文字（来源保留在 CSS 注释）；清 fun-force-fx 等死代码；README/FRONTEND_FEATURES 落地页文档同步 |
+| 下一步 | commit + push → deploy-shorthand → 线上复验 |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-24 19:45 |
+| 最后更新 | 2026-12-24 21:45 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -100,3 +100,4 @@ npm run build
 - `0a7dbd0`：官网两卷导航删掉「纸白 / 整活」文字标签与「翻开书」导航按钮（原型 + 生产同步）；原型删 admin-next/PROMPT.md，新增 prototype/功能实现说明.md（全原型功能实现 + 生产映射 + 维护流程）。
 
 - `191f721`：生产落地页去开发化——删除讲义面板 / 自动导览 / FX 角标 / FX·NEW 标签 / vf 与技术讲解段落 / 减少动效提示条；两卷动效改为始终开启（无按钮不降级，原型同步）。原型 `功能实现说明.md` 已同步说明。
+- 2026-12-24 21:45：删两卷页脚「开关组件改编自 Uiverse Switch by Galahhad (MIT)」署名文字（生产 + 原型；来源声明保留在 `lab.css` / `landing.css` 头部注释，满足 MIT）；清死代码（`LandingFun.vue` 的 fun-force-fx 恢复块、`Landing.vue` reduced() 对已删除的 force-motion/force-fx 类的检查、`LandingLab.vue` 过时注释）；README §10.1 新增双卷落地页说明、FRONTEND_FEATURES §2.1 重写为当前实现；`vue-tsc` + `build` 通过。

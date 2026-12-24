@@ -26,10 +26,7 @@ let wipeClean = 0
 
 function reduced(): boolean {
   try {
-    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const forced = document.documentElement.classList.contains('force-motion') ||
-      document.documentElement.classList.contains('force-fx')
-    return rm && !forced
+    return matchMedia('(prefers-reduced-motion: reduce)').matches
   } catch {
     return false
   }
