@@ -37,7 +37,8 @@ export function initLanding(root: HTMLElement, env: LandingEnv): () => void {
   }
 
   /* ── 特效开关：系统减少动效 且 没点「开启全部特效」时才降级 ── */
-  const FORCE = document.documentElement.classList.contains('force-fx')
+  let FORCE = document.documentElement.classList.contains('force-fx')
+  try { if (localStorage.getItem('fun-force-fx') === '1') FORCE = true } catch (e) { /* ignore */ }
   const SYS_RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const RM = SYS_RM && !FORCE
   if (RM) document.documentElement.classList.add('rm')

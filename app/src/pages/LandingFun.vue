@@ -31,6 +31,7 @@ if (!document.getElementById('landing-gala-css')) {
   document.head.appendChild(galaStyle)
 }
 document.documentElement.classList.add('gala')
+try { if (localStorage.getItem('fun-force-fx') === '1') document.documentElement.classList.add('force-fx') } catch { /* 隐私模式忽略 */ }
 if (metaEl) metaEl.setAttribute('content', '#0a0a0d')
 prevColorScheme = document.documentElement.style.colorScheme
 document.documentElement.style.colorScheme = 'light'
@@ -50,7 +51,7 @@ onBeforeUnmount(() => {
   const bs = document.getElementById('landing-base-css'); if (bs) bs.remove()
   const gs = document.getElementById('landing-gala-css'); if (gs) gs.remove()
   baseStyle = null; galaStyle = null
-  document.documentElement.classList.remove('gala', 'rm')
+  document.documentElement.classList.remove('gala', 'rm', 'force-fx')
   if (metaEl) metaEl.setAttribute('content', prevThemeColor || '#F5F1E8')
   document.documentElement.style.colorScheme = prevColorScheme
 })
@@ -144,14 +145,7 @@ onBeforeUnmount(() => {
               <video id="heroVid" src="/landing/hero.mp4" poster="/landing/hero-poster.jpg" muted autoplay loop playsinline preload="auto" aria-label="黑白动漫少年举起圆牌：神也背单词"></video>
               <div class="halftone" aria-hidden="true"></div>
               <div class="dm" id="dm" aria-hidden="true"></div>
-              <div class="frame-tag">第 1 话 · 神也亲自下海</div>
               <div class="frame-sub">FIG.1 — 无音频 · 纯氛围</div>
-            </div>
-            <div class="tags" style="margin-top:16px">
-              <span class="tagx"><b>NEW01</b> 错版丝网印刷</span>
-              <span class="tagx red"><b>NEW02</b> 弹幕层</span>
-              <span class="tagx blue"><b>NEW04</b> Split-flap 翻牌</span>
-              <span class="tagx paper"><b>NEW07</b> 乱码解码</span>
             </div>
           </div>
         </div>
