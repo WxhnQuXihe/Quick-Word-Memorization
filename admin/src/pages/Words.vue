@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { createWord, deleteWord, listWords, updateWord, uploadWordAudio } from '../api/admin'
 import BaseDrawer from '../components/BaseDrawer.vue'
 import { confirmDialog } from '../ui/confirm'
 import { toast } from '../ui/toast'
 
+const route = useRoute()
 const rows = ref<any[]>([])
 const total = ref(0)
 const pageNo = ref(1)
@@ -127,7 +129,71 @@ function meaningLines(w: any) {
   return lines
 }
 
-onMounted(load)
+/* ── 自定义发音播放器：单个 Audio 实例 + 波形条动画（替换原生 <audio controls>） ── */
+const player = ref<HTMLAudioElement | null>(null)
+const playingId = ref<number | null>(null)
+const loadingId = ref<number | null>(null)
+
+function toggleAudio(w: any) {
+  const el = player.value
+  if (!el || !w?.audioUrl) return
+  if (playingId.value === w.id) {
+    el.pause()
+    return
+  }
+  el.pause()
+  el.src = w.audioUrl
+  try {
+    el.currentTime = 0
+  } catch {
+    /* 新源尚未就绪时忽略 */
+  }
+  playingId.value = w.id
+  loadingId.value = w.id
+  el.play().catch(() => {
+    if (loadingId.value === w.id) {
+      playingId.value = null
+      loadingId.value = null
+      toast('音频播放失败')
+    }
+  })
+}
+function onAudioPlaying() {
+  loadingId.value = null
+}
+function onAudioStop() {
+  if (player.value?.paused) {
+    playingId.value = null
+    loadingId.value = null
+  }
+}
+function onAudioError() {
+  if (playingId.value != null || loadingId.value != null) {
+    onAudioStop()
+  }
+}
+
+/* 命令面板跳转：/words?kw=xxx */
+function applyRouteKw() {
+  if (route.name !== 'words') return false
+  const kw = route.query.kw
+  if (kw == null) return false
+  keyword.value = String(kw)
+  pageNo.value = 1
+  return true
+}
+watch(
+  () => route.query.kw,
+  () => {
+    if (applyRouteKw()) load()
+  }
+)
+
+onMounted(() => {
+  applyRouteKw()
+  load()
+})
+onBeforeUnmount(() => player.value?.pause())
 </script>
 
 <template>
@@ -158,12 +224,24 @@ onMounted(load)
 
     <section class="glass">
       <div class="panel-head"><h3>词条列表</h3><span class="micro">WORDS · {{ total.toLocaleString() }}</span></div>
-      <div class="tbl-wrap" style="margin-top:10px" :class="{ loading }">
+      <div class="tbl-wrap" style="margin-top:10px" :class="{ loading: loading && rows.length > 0 }">
         <table class="tbl">
           <thead>
             <tr><th>单词</th><th>音标 UK / US</th><th>词性</th><th>释义</th><th>例句</th><th>音频</th><th class="n">更新</th><th class="n">操作</th></tr>
           </thead>
           <tbody>
+            <template v-if="loading && !rows.length">
+              <tr v-for="n in 6" :key="'sk' + n">
+                <td><span class="skel" style="width:86px"></span></td>
+                <td><span class="skel" style="width:78px;margin-bottom:5px"></span><br /><span class="skel" style="width:66px"></span></td>
+                <td><span class="skel" style="width:26px"></span></td>
+                <td><span class="skel" style="width:190px;margin-bottom:5px"></span><br /><span class="skel" style="width:140px"></span></td>
+                <td><span class="skel" style="width:160px"></span></td>
+                <td><span class="skel" style="width:96px;height:30px;border-radius:10px"></span></td>
+                <td><span class="skel" style="width:68px"></span></td>
+                <td></td>
+              </tr>
+            </template>
             <tr v-for="w in rows" :key="w.id" class="word-row" @click="openEdit(w)">
               <td><span class="cell-word">{{ w.word }}</span></td>
               <td class="mono"><div>{{ w.phoneticUk || '—' }}</div><div class="muted">{{ w.phoneticUs || '—' }}</div></td>
@@ -171,9 +249,25 @@ onMounted(load)
               <td class="meaning-cell"><span v-for="(line, i) in meaningLines(w).slice(0, 3)" :key="i" class="meaning-line">{{ line }}</span><span v-if="meaningLines(w).length > 3" class="muted">…</span></td>
               <td class="example-cell">{{ w.exampleEn || '—' }}<span v-if="w.exampleCn" class="muted">{{ w.exampleCn }}</span></td>
               <td>
-                <audio v-if="w.audioUrl" :src="w.audioUrl" controls preload="none" class="mini-audio" @click.stop></audio>
-                <span v-else class="tag mut" style="height:22px">缺音频</span>
-                <button class="link-btn" type="button" @click.stop="pickAudio(w)">{{ w.audioUrl ? '替换' : '上传' }}</button>
+                <div class="aud-cell">
+                  <button
+                    v-if="w.audioUrl"
+                    class="aud"
+                    :class="{ on: playingId === w.id, loading: loadingId === w.id }"
+                    type="button"
+                    :title="playingId === w.id ? '暂停发音' : '播放发音'"
+                    :aria-label="`播放 ${w.word} 发音`"
+                    @click.stop="toggleAudio(w)"
+                  >
+                    <span class="aud-ico">
+                      <svg v-if="playingId === w.id" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.6" height="14" rx="1.1" /><rect x="13.9" y="5" width="3.6" height="14" rx="1.1" /></svg>
+                      <svg v-else viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" /></svg>
+                    </span>
+                    <span class="aud-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                  </button>
+                  <span v-else class="tag mut" style="height:22px">缺音频</span>
+                  <button class="link-btn" type="button" @click.stop="pickAudio(w)">{{ w.audioUrl ? '替换' : '上传' }}</button>
+                </div>
               </td>
               <td class="n mono muted">{{ when(w.updateTime) }}</td>
               <td>
@@ -183,7 +277,7 @@ onMounted(load)
                 </div>
               </td>
             </tr>
-            <tr v-if="!rows.length"><td colspan="8"><div class="empty">没有词条</div></td></tr>
+            <tr v-if="!loading && !rows.length"><td colspan="8"><div class="empty">没有词条</div></td></tr>
           </tbody>
         </table>
       </div>
@@ -198,6 +292,7 @@ onMounted(load)
     </section>
 
     <input ref="audioInput" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" hidden @change="onAudioFile" />
+    <audio ref="player" preload="none" hidden @playing="onAudioPlaying" @pause="onAudioStop" @ended="onAudioStop" @error="onAudioError"></audio>
 
     <BaseDrawer :open="drawer" :title="editing ? '编辑词条' : '新增词条'" @close="drawer = false">
       <template #sub>
@@ -218,7 +313,20 @@ onMounted(load)
         <div v-if="editing" class="d-sec">
           <div class="lbl">音频 · POST /api/admin/words/{{ editing }}/audio</div>
           <div class="row">
-            <audio v-if="editingRow?.audioUrl" :src="editingRow.audioUrl" controls preload="none" class="mini-audio"></audio>
+            <button
+              v-if="editingRow?.audioUrl"
+              class="aud big"
+              :class="{ on: playingId === editingRow.id, loading: loadingId === editingRow.id }"
+              type="button"
+              @click.stop="toggleAudio(editingRow)"
+            >
+              <span class="aud-ico">
+                <svg v-if="playingId === editingRow.id" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.6" height="14" rx="1.1" /><rect x="13.9" y="5" width="3.6" height="14" rx="1.1" /></svg>
+                <svg v-else viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" /></svg>
+              </span>
+              <span class="aud-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="aud-txt">{{ playingId === editingRow.id ? '暂停' : '试听发音' }}</span>
+            </button>
             <span v-else class="tag mut">暂无音频</span>
             <button class="btn sm" type="button" @click="pickAudio(editingRow)">上传 / 替换音频</button>
             <span class="muted" style="font-size:10px">MP3 / WAV · ≤5MB</span>
@@ -241,6 +349,32 @@ onMounted(load)
 .meaning-line { display: block; }
 .example-cell { white-space: normal; min-width: 220px; max-width: 380px; line-height: 1.45; font-size: 11.5px; }
 .example-cell .muted { display: block; font-size: 10.5px; }
-.mini-audio { width: 118px; height: 28px; display: block; margin-bottom: 2px; }
+.aud-cell { display: flex; align-items: center; gap: 8px; }
+.aud { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 9px; border-radius: 10px; color: #CFFAFF;
+  border: 1px solid rgba(140, 244, 255, .24); background: linear-gradient(160deg, rgba(140, 244, 255, .14), rgba(140, 244, 255, .03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); transition: border-color .2s, box-shadow .2s, background .2s, color .2s; }
+.aud:hover { border-color: rgba(140, 244, 255, .55); box-shadow: 0 0 18px -6px rgba(140, 244, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.aud-ico { width: 15px; height: 15px; display: grid; place-items: center; flex: none; }
+.aud-ico svg { width: 12px; height: 12px; fill: currentColor; stroke: none; display: block; }
+.aud-bars { display: inline-flex; align-items: center; gap: 2px; height: 14px; }
+.aud-bars i { width: 2px; height: 14px; border-radius: 2px; background: currentColor; opacity: .5; transform-origin: center; transform: scaleY(.4); }
+.aud-bars i:nth-child(1) { transform: scaleY(.35); }
+.aud-bars i:nth-child(2) { transform: scaleY(.75); }
+.aud-bars i:nth-child(3) { transform: scaleY(.5); }
+.aud-bars i:nth-child(4) { transform: scaleY(.9); }
+.aud-bars i:nth-child(5) { transform: scaleY(.45); }
+.aud.on { color: #04131A; border-color: rgba(160, 245, 255, .7); background: linear-gradient(180deg, #C9FBFF, #7FE8F5);
+  box-shadow: 0 0 22px -6px rgba(120, 230, 255, .85), inset 0 1px 0 rgba(255, 255, 255, .7); }
+.aud.on .aud-bars i { opacity: .9; animation: eq .62s ease-in-out infinite alternate; }
+.aud.on .aud-bars i:nth-child(1) { animation-duration: .52s; }
+.aud.on .aud-bars i:nth-child(2) { animation-duration: .74s; }
+.aud.on .aud-bars i:nth-child(3) { animation-duration: .46s; }
+.aud.on .aud-bars i:nth-child(4) { animation-duration: .82s; }
+.aud.on .aud-bars i:nth-child(5) { animation-duration: .6s; }
+.aud.loading .aud-ico { animation: audPulse .7s ease-in-out infinite; }
+.aud.big { height: 36px; padding: 0 13px; font-size: 12px; border-radius: 11px; gap: 8px; }
+.aud-txt { letter-spacing: .02em; white-space: nowrap; }
+@keyframes eq { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
+@keyframes audPulse { 50% { opacity: .35; transform: scale(.86); } }
 .link-btn { padding: 0; }
 </style>

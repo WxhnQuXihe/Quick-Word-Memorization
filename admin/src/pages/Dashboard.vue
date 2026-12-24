@@ -1,19 +1,31 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { getDashboard } from '../api/admin'
+import AnimatedNumber from '../components/AnimatedNumber.vue'
 
 const stats = ref<any>(null)
 const loading = ref(true)
 
 const fmt = (n: number | undefined) => (n ?? 0).toLocaleString()
 
-onMounted(async () => {
-  try {
-    stats.value = await getDashboard()
-  } finally {
-    loading.value = false
-  }
-})
+/* ── 折线图：viewBox 宽度跟随容器实际像素宽（1 SVG 单位 = 1 CSS px）
+      之前用 viewBox=760 + preserveAspectRatio="none" 横向拉伸，宽屏下 circle 会被拉成椭圆、文字也会被压扁。 ── */
+const CH = 150
+const PAD_L = 34
+const PAD_R = 8
+const TOP_Y = 12
+const BOT_Y = 128
+
+const chartBox = ref<HTMLElement | null>(null)
+const chartW = ref(760)
+let ro: ResizeObserver | null = null
+
+function syncChartWidth() {
+  const el = chartBox.value
+  if (!el) return
+  const w = Math.round(el.clientWidth)
+  if (w > 0 && Math.abs(w - chartW.value) > 0.5) chartW.value = Math.max(280, w)
+}
 
 const jvmPercent = computed(() => {
   const used = Number(stats.value?.jvmUsedMb || 0)
@@ -32,27 +44,71 @@ const uptimeText = computed(() => {
 
 const activity = computed<number[]>(() => (stats.value?.activity || []).map((n: any) => Number(n) || 0))
 const activityTotal = computed(() => activity.value.reduce((a, b) => a + b, 0))
+
+const NICE = [4, 8, 12, 16, 20, 24, 32, 40, 48, 60, 80, 100, 120, 160, 200, 240, 320, 400, 480, 600, 800, 1000, 1200, 1600, 2000, 2400, 3200, 4000, 8000, 10000]
+function niceMax(v: number) {
+  if (v <= 4) return 4
+  return NICE.find((n) => n >= v) ?? Math.ceil(v / 1000) * 1000
+}
+
 const chart = computed(() => {
   const values = activity.value.length ? activity.value : [0]
-  const max = Math.max(...values, 1)
-  const x0 = 28
-  const x1 = 740
-  const top = 16
-  const bottom = 132
-  const step = values.length > 1 ? (x1 - x0) / (values.length - 1) : 0
-  const pts = values.map((v, i) => {
-    const x = x0 + step * i
-    const y = bottom - (v / max) * (bottom - top)
-    return { x, y }
-  })
-  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+  const W = chartW.value
+  const max = niceMax(Math.max(...values, 1))
+  const step = values.length > 1 ? (W - PAD_L - PAD_R) / (values.length - 1) : 0
+  const pts = values.map((v, i) => ({
+    x: PAD_L + step * i,
+    y: BOT_Y - (v / max) * (BOT_Y - TOP_Y),
+    v
+  }))
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')
+  const last = pts.length - 1
+  const ticks = [1, 0.75, 0.5, 0.25, 0].map((f) => ({
+    y: BOT_Y - f * (BOT_Y - TOP_Y),
+    label: String(Math.round(max * f))
+  }))
+  const labels = [0, 4, 8, 13]
+    .filter((i) => i < values.length)
+    .map((i) => ({ i, text: dateLabel(i, values.length), anchor: i === 0 ? 'start' : i === last ? 'end' : 'middle' }))
   return {
+    W,
     line,
-    area: `${line} L${x1},${bottom} L${x0},${bottom} Z`,
+    area: `${line} L${pts[last].x.toFixed(2)},${BOT_Y} L${pts[0].x.toFixed(2)},${BOT_Y} Z`,
     points: pts,
-    labels: [0, 4, 8, 13].filter((i) => i < values.length).map((i) => ({ i, text: dateLabel(i, values.length) }))
+    ticks,
+    labels
   }
 })
+
+/* 悬停十字线 + 真实数值浮层 */
+const hoverIdx = ref(-1)
+const hoverInfo = computed(() => {
+  const i = hoverIdx.value
+  const p = chart.value.points[i]
+  if (!p) return null
+  return { x: p.x, y: p.y, v: p.v, label: dateLabel(i, activity.value.length || 1) }
+})
+const tipLeft = computed(() => {
+  const h = hoverInfo.value
+  if (!h) return 0
+  return Math.min(Math.max(h.x, 82), Math.max(82, chartW.value - 82))
+})
+function onChartMove(e: PointerEvent) {
+  const el = e.currentTarget as SVGSVGElement
+  const r = el.getBoundingClientRect()
+  if (!r.width || !chart.value.points.length) return
+  const x = ((e.clientX - r.left) / r.width) * chartW.value
+  let best = 0
+  let bd = Infinity
+  chart.value.points.forEach((p, i) => {
+    const d = Math.abs(p.x - x)
+    if (d < bd) {
+      bd = d
+      best = i
+    }
+  })
+  hoverIdx.value = best
+}
 
 function dateLabel(index: number, count: number) {
   const d = new Date()
@@ -81,6 +137,21 @@ const recentEvents = computed(() => {
   }))
   return [...imports, ...users].sort((a, b) => String(b.time).localeCompare(String(a.time))).slice(0, 5)
 })
+
+onMounted(async () => {
+  if (chartBox.value && typeof ResizeObserver !== 'undefined') {
+    syncChartWidth()
+    ro = new ResizeObserver(syncChartWidth)
+    ro.observe(chartBox.value)
+  }
+  try {
+    stats.value = await getDashboard()
+  } finally {
+    loading.value = false
+  }
+})
+
+onBeforeUnmount(() => ro?.disconnect())
 </script>
 
 <template>
@@ -100,7 +171,7 @@ const recentEvents = computed(() => {
       <section class="glass hero">
         <div class="chrome-ring"></div><div class="chrome"></div>
         <div class="lbl"><b>词条总量</b> / Total Words</div>
-        <div class="big">{{ fmt(stats?.wordCount) }}<small>WORDS</small></div>
+        <div class="big"><AnimatedNumber :value="stats?.wordCount" :duration="1200" /><small>WORDS</small></div>
         <div class="delta-row">
           <span class="sub">{{ stats?.bookCount || 0 }} 本词书 · 已掌握 <b style="color:#CFE5F2;font-weight:500">{{ fmt(stats?.knownCount) }}</b></span>
         </div>
@@ -118,17 +189,17 @@ const recentEvents = computed(() => {
 
       <section class="glass kpi">
         <div class="lbl"><b>注册用户</b></div>
-        <div class="v">{{ fmt(stats?.userCount) }}<small>USERS</small></div>
+        <div class="v"><AnimatedNumber :value="stats?.userCount" :delay="80" /><small>USERS</small></div>
         <div class="foot">不开放注册 · 由后台创建</div>
       </section>
       <section class="glass kpi">
         <div class="lbl"><b>收藏总数</b></div>
-        <div class="v">{{ fmt(stats?.favoriteCount) }}<small>FAVS</small></div>
+        <div class="v"><AnimatedNumber :value="stats?.favoriteCount" :delay="160" /><small>FAVS</small></div>
         <div class="foot">熟词 <b>{{ fmt(stats?.knownCount) }}</b> 个</div>
       </section>
       <section class="glass kpi">
         <div class="lbl"><b>待处理反馈</b></div>
-        <div class="v">{{ fmt(stats?.openFeedbackCount) }}<small>OPEN</small></div>
+        <div class="v"><AnimatedNumber :value="stats?.openFeedbackCount" :delay="240" /><small>OPEN</small></div>
         <div class="foot low">需要回复</div>
         <RouterLink class="go" to="/feedback">去回复 <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></svg></RouterLink>
       </section>
@@ -138,24 +209,50 @@ const recentEvents = computed(() => {
           <h3>学习活跃</h3>
           <span class="micro">LAST 14 DAYS · 次 / 日</span>
         </div>
-        <div class="nums"><b>{{ fmt(activityTotal) }}</b><span>次学习</span></div>
-        <svg viewBox="0 0 760 150" preserveAspectRatio="none" aria-label="近 14 日学习活跃">
-          <defs>
-            <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CF4FF" stop-opacity=".26" /><stop offset=".7" stop-color="#7C93FF" stop-opacity=".04" /><stop offset="1" stop-color="#7C93FF" stop-opacity="0" /></linearGradient>
-            <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7C93FF" /><stop offset=".5" stop-color="#8CF4FF" /><stop offset="1" stop-color="#EAFFFF" /></linearGradient>
-          </defs>
-          <g stroke="rgba(255,255,255,.06)" stroke-width="1">
-            <line x1="0" y1="18" x2="760" y2="18" /><line x1="0" y1="56" x2="760" y2="56" /><line x1="0" y1="94" x2="760" y2="94" /><line x1="0" y1="132" x2="760" y2="132" />
-          </g>
-          <path :d="chart.area" fill="url(#areaFill)" />
-          <path :d="chart.line" fill="none" stroke="url(#lineGrad)" stroke-width="2.2" stroke-linecap="round" />
-          <g fill="#070C12" stroke="#8CF4FF" stroke-width="1.6">
-            <circle v-for="(p, i) in chart.points" :key="i" :cx="p.x" :cy="p.y" r="2.6" />
-          </g>
-          <g font-family="Cascadia Mono,Consolas,monospace" font-size="9" fill="#5B6880">
-            <text v-for="l in chart.labels" :key="l.i" :x="chart.points[l.i]?.x" y="147" :text-anchor="l.i === 0 ? 'start' : l.i === 13 ? 'end' : 'middle'">{{ l.text }}</text>
-          </g>
-        </svg>
+        <div class="nums">
+          <b><AnimatedNumber :value="activityTotal" :delay="120" /></b><span>次学习</span>
+          <i class="sp"></i>
+          <span v-if="stats" class="hint">HOVER · 查看每日</span>
+        </div>
+        <div ref="chartBox" class="chart-box">
+          <svg
+            v-if="stats"
+            :viewBox="`0 0 ${chart.W} ${CH}`"
+            :width="chart.W"
+            :height="CH"
+            aria-label="近 14 日学习活跃"
+            @pointermove="onChartMove"
+            @pointerleave="hoverIdx = -1"
+          >
+            <defs>
+              <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CF4FF" stop-opacity=".26" /><stop offset=".7" stop-color="#7C93FF" stop-opacity=".04" /><stop offset="1" stop-color="#7C93FF" stop-opacity="0" /></linearGradient>
+              <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7C93FF" /><stop offset=".5" stop-color="#8CF4FF" /><stop offset="1" stop-color="#EAFFFF" /></linearGradient>
+            </defs>
+            <g class="grid" stroke="rgba(255,255,255,.06)" stroke-width="1">
+              <line v-for="(t, k) in chart.ticks" :key="k" :x1="PAD_L" :x2="chart.W - PAD_R" :y1="t.y" :y2="t.y" />
+            </g>
+            <g class="ylab" font-family="Cascadia Mono,Consolas,monospace" font-size="9" fill="#5B6880" text-anchor="end">
+              <text v-for="(t, k) in chart.ticks" :key="k" x="26" :y="t.y + 3.2">{{ t.label }}</text>
+            </g>
+            <path class="area" :d="chart.area" fill="url(#areaFill)" />
+            <path class="line" :d="chart.line" pathLength="1" fill="none" stroke="url(#lineGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <g fill="#070C12" stroke="#8CF4FF" stroke-width="1.6">
+              <circle v-for="(p, i) in chart.points" :key="i" class="dt" :cx="p.x" :cy="p.y" r="2.8" :style="{ animationDelay: `${360 + i * 52}ms` }" />
+            </g>
+            <g v-if="hoverInfo">
+              <line :x1="hoverInfo.x" :x2="hoverInfo.x" :y1="TOP_Y" :y2="BOT_Y" stroke="rgba(140,244,255,.35)" stroke-width="1" stroke-dasharray="3 3" />
+              <circle :cx="hoverInfo.x" :cy="hoverInfo.y" r="6.5" fill="rgba(140,244,255,.18)" />
+              <circle :cx="hoverInfo.x" :cy="hoverInfo.y" r="3.2" fill="#05070B" stroke="#EAFFFF" stroke-width="1.8" />
+            </g>
+            <g font-family="Cascadia Mono,Consolas,monospace" font-size="9" fill="#5B6880">
+              <text v-for="l in chart.labels" :key="l.i" :x="chart.points[l.i]?.x" :y="146" :text-anchor="l.anchor">{{ l.text }}</text>
+            </g>
+          </svg>
+          <div v-if="hoverInfo" class="tip" :style="{ left: `${tipLeft}px`, top: `${hoverInfo.y}px` }">
+            <b>{{ fmt(hoverInfo.v) }}</b><span>次学习 · {{ hoverInfo.label }}</span>
+          </div>
+          <div v-if="!stats" class="chart-skel"><span class="skel"></span></div>
+        </div>
       </section>
 
       <section class="glass tele">
@@ -172,8 +269,8 @@ const recentEvents = computed(() => {
           <div class="kv">
             <div class="row"><span>UPTIME</span><b>{{ uptimeText }}</b></div>
             <div class="row"><span>HEAP</span><b>{{ stats?.jvmUsedMb || 0 }} / {{ stats?.jvmMaxMb || 0 }} MB</b></div>
-            <div class="row"><span>已掌握</span><b>{{ fmt(stats?.knownCount) }}</b></div>
-            <div class="row"><span>收藏</span><b>{{ fmt(stats?.favoriteCount) }}</b></div>
+            <div class="row"><span>已掌握</span><b><AnimatedNumber :value="stats?.knownCount" :delay="200" /></b></div>
+            <div class="row"><span>收藏</span><b><AnimatedNumber :value="stats?.favoriteCount" :delay="260" /></b></div>
           </div>
         </div>
       </section>
@@ -236,13 +333,14 @@ const recentEvents = computed(() => {
 .chrome-ring { position: absolute; right: 26px; top: 24px; width: 112px; height: 112px; border-radius: 50%; border: 1px dashed rgba(255,255,255,.14); z-index: 0; animation: spin 40s linear infinite reverse;
   box-shadow: 0 0 60px -10px rgba(120,220,255,.35); }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* 小 KPI 卡：数字紧跟标签（原先 margin-top:auto 导致数字沉到卡片底部），底部留给跳转链接 */
 .kpi { grid-column: span 2; padding: 18px 18px 14px; display: flex; flex-direction: column; min-height: 206px; }
-.kpi .v { font-size: 36px; font-weight: 300; letter-spacing: -.03em; line-height: 1; margin-top: auto; font-variant-numeric: tabular-nums; }
+.kpi .v { font-size: 36px; font-weight: 300; letter-spacing: -.03em; line-height: 1; margin-top: 14px; font-variant-numeric: tabular-nums; }
 .kpi .v small { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--ink-3); margin-left: 6px; vertical-align: middle; }
-.kpi .foot { margin-top: 10px; font-size: 11px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.kpi .foot { margin-top: auto; padding-top: 10px; font-size: 11px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
 .kpi .foot b { color: #8FF5D2; font-weight: 500; }
 .kpi .foot.low b { color: #FFB3BC; }
-.kpi .go { margin-top: 11px; align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--cyan); height: 26px; }
+.kpi .go { margin-top: 9px; align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--cyan); height: 22px; }
 .kpi .go svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .chart { grid-column: span 8; padding: 20px 24px 16px; min-height: 262px; }
 .card-head { display: flex; align-items: center; gap: 12px; }
@@ -251,10 +349,28 @@ const recentEvents = computed(() => {
 .chart .nums { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; }
 .chart .nums b { font-size: 34px; font-weight: 300; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .chart .nums span { font-size: 12px; color: var(--ink-3); }
-.chart svg { display: block; width: 100%; height: 150px; margin-top: 2px; }
+.chart .nums .sp { flex: 1; }
+.chart .nums .hint { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; color: var(--ink-3); }
+.chart-box { position: relative; margin-top: 2px; }
+.chart-box svg { display: block; width: 100%; height: 150px; }
+.chart-box .line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.25s cubic-bezier(.45,0,.2,1) .08s forwards; }
+.chart-box .area { opacity: 0; animation: fadeIn .9s ease .55s forwards; }
+.chart-box .dt { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop .5s cubic-bezier(.2,1.5,.4,1) both; }
+.chart-box .grid line, .chart-box .ylab { opacity: 0; animation: fadeIn .5s ease .1s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+.chart-skel { height: 150px; padding-top: 2px; display: flex; }
+.chart-skel .skel { flex: 1; height: 100%; border-radius: 14px; }
+.chart .tip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; white-space: nowrap; display: flex; align-items: baseline; gap: 7px;
+  padding: 6px 10px; border-radius: 10px; background: rgba(8, 14, 21, .92); border: 1px solid rgba(140, 244, 255, .35);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .9), 0 0 22px -8px rgba(140, 244, 255, .55); backdrop-filter: blur(12px); z-index: 4; }
+.chart .tip b { font-size: 15px; font-weight: 500; color: #EAFFFF; font-variant-numeric: tabular-nums; }
+.chart .tip span { font-size: 10px; color: var(--ink-3); }
 .tele { grid-column: span 4; padding: 20px 22px 16px; display: flex; flex-direction: column; min-height: 262px; }
 .tele .body { display: flex; align-items: center; gap: 20px; margin-top: 14px; flex: 1; }
 .ring { position: relative; width: 132px; height: 132px; flex: none; }
+.ring svg circle:last-child { transition: stroke-dashoffset 1.1s cubic-bezier(.22,.8,.24,1); }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring .c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
 .ring .c b { font-size: 29px; font-weight: 300; letter-spacing: -.02em; line-height: 1; display: block; }
@@ -279,7 +395,8 @@ const recentEvents = computed(() => {
 .bnum { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
 .bar { display: flex; align-items: center; gap: 9px; }
 .bar .t { flex: 1; height: 4px; border-radius: 9px; background: rgba(255,255,255,.08); overflow: hidden; }
-.bar .t i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, rgba(124,147,255,.75), var(--cyan)); box-shadow: 0 0 12px rgba(140,244,255,.7); }
+.bar .t i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, rgba(124,147,255,.75), var(--cyan)); box-shadow: 0 0 12px rgba(140,244,255,.7); transform-origin: left; animation: grow .9s cubic-bezier(.22,.8,.24,1) both; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .bar b { font-family: var(--mono); font-size: 10px; font-weight: 400; color: var(--ink-2); width: 32px; text-align: right; }
 .st { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-2); white-space: nowrap; }
 .st i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px rgba(91,231,176,.9); }
@@ -312,5 +429,6 @@ const recentEvents = computed(() => {
   .tele .body { flex-direction: column; align-items: stretch; }
   .ring { align-self: center; }
   .books { padding: 18px 14px 10px; }
+  .chart .nums .hint { display: none; }
 }
 </style>

@@ -18,10 +18,12 @@ input,select,textarea{font-family:inherit}
 /* aurora */
 .aurora{position:fixed;inset:-10%;z-index:0;filter:blur(110px);opacity:.75;pointer-events:none}
 .aurora i{position:absolute;border-radius:50%;display:block}
-.aurora i:nth-child(1){width:620px;height:520px;left:-6%;top:-12%;background:radial-gradient(circle at 40% 40%,#1E7CFF,transparent 65%);opacity:.42;animation:drift1 22s ease-in-out infinite alternate}
-.aurora i:nth-child(2){width:560px;height:480px;right:4%;top:8%;background:radial-gradient(circle at 50% 50%,#28E6D0,transparent 62%);opacity:.30;animation:drift2 26s ease-in-out infinite alternate}
-.aurora i:nth-child(3){width:520px;height:420px;left:38%;bottom:-22%;background:radial-gradient(circle at 50% 50%,#6D5BFF,transparent 64%);opacity:.30;animation:drift3 30s ease-in-out infinite alternate}
-.aurora i:nth-child(4){width:300px;height:300px;right:22%;bottom:6%;background:radial-gradient(circle at 50% 50%,#7DF3FF,transparent 60%);opacity:.16;animation:drift1 18s ease-in-out infinite alternate-reverse}
+.aurora i:nth-child(1){width:620px;height:520px;left:-6%;top:-12%;background:radial-gradient(circle at 40% 40%,#1E7CFF,transparent 65%);opacity:.42;animation:drift1 22s ease-in-out infinite alternate;--d:30px}
+.aurora i:nth-child(2){width:560px;height:480px;right:4%;top:8%;background:radial-gradient(circle at 50% 50%,#28E6D0,transparent 62%);opacity:.30;animation:drift2 26s ease-in-out infinite alternate;--d:22px}
+.aurora i:nth-child(3){width:520px;height:420px;left:38%;bottom:-22%;background:radial-gradient(circle at 50% 50%,#6D5BFF,transparent 64%);opacity:.30;animation:drift3 30s ease-in-out infinite alternate;--d:36px}
+.aurora i:nth-child(4){width:300px;height:300px;right:22%;bottom:6%;background:radial-gradient(circle at 50% 50%,#7DF3FF,transparent 60%);opacity:.16;animation:drift1 18s ease-in-out infinite alternate-reverse;--d:14px}
+/* 鼠标视差：--px / --py 由 AdminLayout 的 pointermove 写入（-1 ~ 1），与 drift 动画的 transform 互不干扰 */
+.aurora i{translate:calc(var(--px,0) * var(--d,16px)) calc(var(--py,0) * var(--d,16px));transition:translate .9s cubic-bezier(.22,.8,.24,1)}
 @keyframes drift1{to{transform:translate(90px,60px) scale(1.12)}}
 @keyframes drift2{to{transform:translate(-80px,70px) scale(.92)}}
 @keyframes drift3{to{transform:translate(60px,-70px) scale(1.1)}}
@@ -66,6 +68,11 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opac
   background:rgba(255,255,255,.045);color:var(--ink-2);font-size:12px;transition:.2s;backdrop-filter:blur(18px)}
 .top .back:hover{color:var(--ink);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
 .top .back svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top .cmdk{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.045);
+  color:var(--ink-3);font-size:12px;transition:.2s;backdrop-filter:blur(18px);white-space:nowrap}
+.top .cmdk:hover{color:var(--ink-2);border-color:rgba(140,244,255,.35);background:rgba(140,244,255,.06);box-shadow:0 0 24px -10px rgba(140,244,255,.6)}
+.top .cmdk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.top .cmdk kbd{font-family:var(--mono);font-size:9px;letter-spacing:.06em;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink-3);line-height:1}
 .status{display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--line-2);
   font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-2);backdrop-filter:blur(18px);white-space:nowrap}
 .status i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(91,231,176,.14),0 0 12px rgba(91,231,176,.8)}
@@ -256,6 +263,19 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .file-link{font-family:var(--mono);font-size:10.5px;color:var(--cyan)}
 .linkish{color:var(--cyan)}
 
+/* 页面切换过渡（AdminLayout 的 <Transition name="pg">） */
+.pg-enter-active{transition:opacity .3s ease,transform .34s cubic-bezier(.22,.8,.24,1)}
+.pg-leave-active{transition:opacity .13s ease,transform .13s ease}
+.pg-enter-from{opacity:0;transform:translateY(12px)}
+.pg-leave-to{opacity:0;transform:translateY(-4px)}
+
+/* 骨架屏 shimmer */
+.skel{display:inline-block;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(140,244,255,.15) 37%,rgba(255,255,255,.05) 63%);background-size:300% 100%;animation:skel 1.3s linear infinite}
+@keyframes skel{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
 @media (max-width: 1180px){
   .app{grid-template-columns:68px minmax(0,1fr);gap:14px;padding:14px 16px}
   .dock{top:14px;height:calc(100vh - 28px);border-radius:24px}
@@ -276,6 +296,9 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   .top h1{font-size:20px;margin-left:0}
   .top h1 span{font-size:16px}
   .top .back{display:none}
+  .top .sp{display:none}
+  .top .cmdk{margin-left:auto;height:32px;padding:0 10px}
+  .top .cmdk span,.top .cmdk kbd{display:none}
   .status{height:30px;font-size:8.5px;padding:0 10px}
   .view-head{align-items:flex-start}
   .page-title{font-size:32px}

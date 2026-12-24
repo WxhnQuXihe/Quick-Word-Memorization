@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { createUser, deleteUser, listUsers, resetPassword, updateUserStatus } from '../api/admin'
 import BaseModal from '../components/BaseModal.vue'
 import { confirmDialog } from '../ui/confirm'
@@ -8,6 +9,7 @@ import { toast } from '../ui/toast'
 const rows = ref<any[]>([])
 const total = ref(0)
 const loading = ref(false)
+const route = useRoute()
 const keyword = ref('')
 const pageNo = ref(1)
 const pageSize = 20
@@ -101,7 +103,25 @@ function when(v: string | undefined) {
   return (v || '-').replace('T', ' ').slice(0, 16)
 }
 
-onMounted(load)
+function applyRouteKw() {
+  if (route.name !== 'users') return false
+  const kw = route.query.kw
+  if (kw == null) return false
+  keyword.value = String(kw)
+  pageNo.value = 1
+  return true
+}
+watch(
+  () => route.query.kw,
+  () => {
+    if (applyRouteKw()) load()
+  }
+)
+
+onMounted(() => {
+  applyRouteKw()
+  load()
+})
 </script>
 
 <template>

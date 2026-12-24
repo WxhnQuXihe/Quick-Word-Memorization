@@ -26,6 +26,9 @@
 - 受限沙箱里 `vite build` 报 `spawn EPERM` → esbuild 起不来子进程 → 需要完全权限跑 build。
 - Chrome headless `--window-size=390` 实际 innerWidth 是 500 → 用 CDP `Emulation.setDeviceMetricsOverride` 才是真 390 视口。
 - 编辑 `admin/src/styles/*.css` 时编辑器临时目录会让 Vite watcher 报 EBUSY 崩掉 → 编辑完重启 dev server。
+- 总览折线图圆点在宽屏变椭圆 → `<svg viewBox="0 0 760 150" preserveAspectRatio="none">` 被 `width:100%` 横向非等比拉伸 → viewBox 宽度用 ResizeObserver 跟随容器实际像素宽（1 单位 = 1px），不要用 `preserveAspectRatio="none"` 画圆/文字。
+- `<audio controls>` 原生控件在深色表格里发白且撑高行 → 用一个隐藏 `<audio>` 实例 + 自绘按钮/波形条（`Words.vue`），播放失败要 toast。
+- 线上个别 `audioUrl`（如 abandon）是失效的 404 旧记录，抽查音频时换几个词，别拿单个 404 当代理坏了。
 
 ## Agent skills
 
