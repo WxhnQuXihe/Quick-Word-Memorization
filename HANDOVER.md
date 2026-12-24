@@ -97,3 +97,4 @@ npm run build
 ## 2026-12-24 深夜批次
 - `b32c254`：日夜开关还原 Galahhad 原版（蓝天/云/星空/月坑/3.375em 滑轨圆，`--toggle-size` 15px、手机 13px）；lab 右上角 GitHub 文字链接改纯图标按钮（36px 圆钮，aria-label=GitHub 源码，≤1080px 隐藏）；同改动同步进原型 landing-lab / landing-fun。
 - `864b0f7`：整活卷首屏删除「第 1 话 · 神也亲自下海」角标与 4 个 NEW 标签（原型 + 生产同步）；修复系统处于「减少动态效果」时点「开启全部特效」不生效：LandingFun.vue setup 从 localStorage['fun-force-fx'] 恢复 html.force-fx，landing.ts 的 FORCE 也读该键，unmount 清理 force-fx。
+- `0a7dbd0`：官网两卷导航删掉「纸白 / 整活」文字标签与「翻开书」导航按钮（原型 + 生产同步）；原型删 admin-next/PROMPT.md，新增 prototype/功能实现说明.md（全原型功能实现 + 生产映射 + 维护流程）。
