@@ -446,13 +446,3 @@ body.wobble .sticker{animation:none}
   .oracle{width:100%}
 }
 
-/* 「开启全部特效」提示条：位置 / 形态对齐纸白卷 landing-lab 的 .rm-bar（左下角） */
-.fx-bar{position:fixed;left:20px;bottom:20px;z-index:160;display:none;align-items:center;gap:12px;max-width:min(470px,calc(100vw - 40px));background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:11px 12px 11px 16px;font-size:12.5px;color:var(--ink2);line-height:1.6;box-shadow:5px 5px 0 var(--ink)}
-.fx-bar.on{display:flex}
-.fx-bar b{color:var(--ink);font-weight:700}
-.fx-bar button{flex:none;height:34px;padding:0 13px;border:2px solid var(--ink);border-radius:8px;background:var(--yel);color:var(--ink);font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:2px 2px 0 var(--ink);transition:transform .15s var(--ease),box-shadow .15s var(--ease),background .2s}
-.fx-bar button:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink);background:var(--red);color:#fff8ea}
-.fx-bar button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
-@media (max-width:640px){
-  .fx-bar{left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:none;padding:10px 10px 10px 13px;font-size:12px;box-shadow:3px 3px 0 var(--ink)}
-}
