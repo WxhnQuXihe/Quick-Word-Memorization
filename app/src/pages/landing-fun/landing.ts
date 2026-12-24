@@ -36,13 +36,10 @@ export function initLanding(root: HTMLElement, env: LandingEnv): () => void {
     cleanups.push(() => t.removeEventListener(ev, fn, opt))
   }
 
-  /* ── 特效开关：系统减少动效 且 没点「开启全部特效」时才降级 ── */
-  let FORCE = document.documentElement.classList.contains('force-fx')
-  try { if (localStorage.getItem('fun-force-fx') === '1') FORCE = true } catch (e) { /* ignore */ }
-  const SYS_RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const RM = SYS_RM && !FORCE
-  if (RM) document.documentElement.classList.add('rm')
-  cleanups.push(() => document.documentElement.classList.remove('rm'))
+  /* ── 特效：始终开启（不再按系统「减少动态效果」降级，也不再有开启按钮）── */
+  const FORCE = true
+  const SYS_RM = false
+  const RM = false
   const FINE = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
   const isFun = () => env.isFun()
 
@@ -639,25 +636,6 @@ export function initLanding(root: HTMLElement, env: LandingEnv): () => void {
     if (sw && !sw.checked) env.toPaper(e)
     else if (sw) sw.checked = true
   })
-
-  /* ── 「开启全部特效」提示条（同纸白卷 rm-bar 的行为）── */
-  const fxBar = $('#fxBar'), fxForce = $('#fxForce')
-  if (SYS_RM && !FORCE && fxBar) fxBar.classList.add('on')
-  on(fxForce, 'click', () => {
-    try {
-      localStorage.setItem('fun-force-fx', '1')
-      sessionStorage.removeItem('fun-event')
-      sessionStorage.setItem('fx-flash', 'on')
-    } catch (e) { /* ignore */ }
-    location.reload()
-  })
-  try {
-    const fxFlash = sessionStorage.getItem('fx-flash')
-    if (fxFlash === 'on') {
-      sessionStorage.removeItem('fx-flash')
-      later(() => { toast('已开启全部特效：弹幕 · 乱码 · 盖章 · 翻牌 · 整活事件，全在跑') }, 700)
-    }
-  } catch (e) { /* ignore */ }
 
   /* 首屏先算一次横向分镜进度 */
   essUpdate()

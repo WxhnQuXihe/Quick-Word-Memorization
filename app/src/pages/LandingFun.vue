@@ -251,10 +251,6 @@ onBeforeUnmount(() => {
               <h2 class="rv d1">五本书，<br />一条<em>成神</em>路</h2>
             </div>
             <div class="sec-side">5 BOOKS ON SHELF · 6,766 WORDS<br />拖动 / 滚轮 / 方向键 · 自己转
-              <div class="tags" style="justify-content:flex-end">
-                <span class="tagx"><b>NEW08</b> 3D 旋转圆环</span>
-                <span class="tagx red"><b>NEW04</b> 神谕翻牌</span>
-              </div>
             </div>
           </div>
 
@@ -298,11 +294,6 @@ onBeforeUnmount(() => {
               <li>懒得甩？下面三个按钮一样能点</li>
               <li>5 张清完出成绩单，不记名、不打卡</li>
             </ul>
-            <div class="tags rv d2" style="margin-top:22px">
-              <span class="tagx"><b>NEW09</b> 惯性甩卡</span>
-              <span class="tagx blue"><b>NEW06</b> 3D 翻面</span>
-              <span class="tagx paper"><b>交互</b> 5 秒试背</span>
-            </div>
           </div>
 
           <div class="rv d1">
@@ -369,10 +360,5 @@ onBeforeUnmount(() => {
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- 减少动态效果提示条（系统开启 reduce 且未强制全开时出现） -->
-    <div class="fx-bar" id="fxBar" role="status">
-      <span><b>检测到系统开启了「减少动态效果」</b>，浏览器把本页动效降级了——点一下全部开回来：弹幕、乱码、盖章、翻牌、整活事件。</span>
-      <button type="button" id="fxForce">开启全部特效</button>
-    </div>
   </div>
 </template>

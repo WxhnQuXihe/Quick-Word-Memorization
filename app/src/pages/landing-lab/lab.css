@@ -512,13 +512,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   .sw-wrap .theme-switch{--toggle-size:13px}
   .nav-right{gap:12px}
 }
-/* 减少动态效果：系统开启时降级；点页面左下角提示条可加 .force-motion 强制开启动效 */
-@media(prefers-reduced-motion:reduce){
-  html:not(.force-motion) *,html:not(.force-motion) *::before,html:not(.force-motion) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  html:not(.force-motion) .rv{opacity:1;transform:none}
-  html:not(.force-motion) .ch{opacity:1;filter:none;transform:none}
-  html:not(.force-motion) .rw{opacity:1!important}
-}
 
 /* ── FX 角标：标出每个技术点在页面里的位置（讲义面板可开关）──────── */
 .fx-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

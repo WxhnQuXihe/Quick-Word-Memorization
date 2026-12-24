@@ -46,7 +46,7 @@ export function initLab(root: HTMLElement, env: LabEnv): () => void {
   const observers: IntersectionObserver[] = []
   const observe = (io: IntersectionObserver) => { observers.push(io); return io }
 
-  const nativeReduceInit = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const nativeReduceInit = false /* 动效始终开启：不再按系统「减少动态效果」降级 */
   let nativeReduce = nativeReduceInit
   let reduce = nativeReduce /* 运行时可变：点左下角「强制开启动效」后置为 false */
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches

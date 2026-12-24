@@ -446,14 +446,6 @@ body.wobble .sticker{animation:none}
   .oracle{width:100%}
 }
 
-/* 减弱动效降级：由 JS 判断「系统减少动效 且 未点开启全部特效」后给 <html> 加 .rm */
-html.rm{scroll-behavior:auto}
-html.rm .mq-row{animation:none}
-html.rm .type::after,html.rm .tcaret{animation:none}
-html.rm .rv{opacity:1;transform:none}
-html.rm .abrain{display:none}
-html.rm .hero-cue span{animation:none}
-
 /* 「开启全部特效」提示条：位置 / 形态对齐纸白卷 landing-lab 的 .rm-bar（左下角） */
 .fx-bar{position:fixed;left:20px;bottom:20px;z-index:160;display:none;align-items:center;gap:12px;max-width:min(470px,calc(100vw - 40px));background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:11px 12px 11px 16px;font-size:12.5px;color:var(--ink2);line-height:1.6;box-shadow:5px 5px 0 var(--ink)}
 .fx-bar.on{display:flex}

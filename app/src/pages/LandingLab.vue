@@ -112,13 +112,6 @@ onBeforeUnmount(() => {
         <div><span>字库</span><b><i class="num" data-to="6766">6,766</i> 词条</b></div>
         <div><span>分组</span><b>十词一组</b></div>
       </div>
-      <div class="fx-chips hero-legend" aria-label="本屏生效的特效">
-        <button class="fx-chip" type="button" data-fx="01"><b>FX 01</b><i>视差</i></button>
-        <button class="fx-chip" type="button" data-fx="02"><b>FX 02</b><i>模糊渐显</i></button>
-        <button class="fx-chip" type="button" data-fx="03"><b>FX 03</b><i>手绘划线</i></button>
-        <button class="fx-chip" type="button" data-fx="07"><b>FX 07</b><i>数字滚动</i></button>
-        <button class="fx-chip" type="button" data-fx="08"><b>FX 08</b><i>磁吸</i></button>
-      </div>
     </div>
     <div class="plate-col">
       <figure class="plate" id="plate" data-depth="-0.14">
@@ -147,21 +140,12 @@ onBeforeUnmount(() => {
       <span>翻开书，现在就开始<i>✦</i>十词一组，恰到好处<i>✦</i>不设每日目标<i>✦</i>纸白温润，夜航沉静<i>✦</i>标熟 · 先过 · 收藏<i>✦</i>英美双音，点一下就能听<i>✦</i></span>
     </div>
   </div>
-  <div class="fx-chips" aria-label="本区生效的特效">
-    <button class="fx-chip" type="button" data-fx="15"><b>FX 15</b><i>无限跑马灯 · 悬停暂停</i></button>
-  </div>
 </div>
 
 
 <section class="sec manifesto" id="meaning">
   <canvas class="dots" id="dots" aria-hidden="true"></canvas>
   <div class="sec-chips">
-    <div class="fx-chips" aria-label="本区生效的特效">
-      <button class="fx-chip" type="button" data-fx="04"><b>FX 04</b><i>逐字点亮</i></button>
-      <button class="fx-chip" type="button" data-fx="06"><b>FX 06</b><i>点阵光场</i></button>
-      <button class="fx-chip" type="button" data-fx="05"><b>FX 05</b><i>可变字重</i></button>
-      <button class="fx-chip" type="button" data-fx="16"><b>FX 16</b><i>滚动渐显</i></button>
-    </div>
   </div>
   <div class="wrap">
     <div class="mark rv"><b>01</b>关于 · Why god also memorizes</div>
@@ -172,7 +156,6 @@ onBeforeUnmount(() => {
       <div class="rv d2"><span class="n">C — PAPER</span><h4>读得进去，才记得住</h4><p>纸白温润、夜航沉静，排版为长时间阅读而设计。</p></div>
     </div>
     <div class="vf-wrap rv">
-      <div class="vf-head"><span><b>VARIABLE FONT</b> · wght 200–900</span><span>移动鼠标，看每个字的字重随距离变化（闲置时自动起浪）</span></div>
       <div class="vf" id="vf" aria-label="翻开书，现在就开始">翻开书，现在就开始</div>
     </div>
   </div>
@@ -186,11 +169,7 @@ onBeforeUnmount(() => {
         <div class="mark rv"><b>02</b>特征 · Essentials</div>
         <h2 class="rv d1">三件小事，<br>让背词<em>轻盈</em>起来</h2>
       </div>
-      <div class="sec-side">01 — 03 / ESSENTIALS<br><i>FX 09 · Scroll Stack</i>
-        <div class="fx-chips" aria-label="本区生效的特效">
-          <button class="fx-chip" type="button" data-fx="09"><b>FX 09</b><i>滚动堆叠</i></button>
-          <button class="fx-chip" type="button" data-fx="16"><b>FX 16</b><i>滚动渐显</i></button>
-        </div>
+      <div class="sec-side">01 — 03 / ESSENTIALS
       </div>
     </div>
 
@@ -254,10 +233,7 @@ onBeforeUnmount(() => {
         <div class="mark rv"><b>03</b>词书 · The Shelf</div>
         <h2 class="rv d1">五本书，<br>一条<em>成神</em>路</h2>
       </div>
-      <div class="sec-side">5 BOOKS ON SHELF · 6,766 WORDS<br><i>FX 10 · 3D Coverflow</i>
-        <div class="fx-chips" aria-label="本区生效的特效">
-          <button class="fx-chip" type="button" data-fx="10"><b>FX 10</b><i>3D 封面流 · 可拖动</i></button>
-        </div>
+      <div class="sec-side">5 BOOKS ON SHELF · 6,766 WORDS
       </div>
     </div>
 
@@ -304,9 +280,6 @@ onBeforeUnmount(() => {
           <li>收藏与熟词，是两条不同的路</li>
           <li>英美双音，点一下就能听</li>
         </ul>
-        <div class="fx-chips rv d2" aria-label="本区生效的特效">
-          <button class="fx-chip" type="button" data-fx="14"><b>FX 14</b><i>3D 翻书 · 点书页翻开/合上</i></button>
-        </div>
       </div>
       <div>
         <div class="book-stage">
@@ -374,16 +347,7 @@ onBeforeUnmount(() => {
     <div class="tilt-copy">
       <div class="mark rv"><b>05</b>词卡 · Specimen</div>
       <h2 class="rv d1">一张会跟手的<br><em>全息词卡</em></h2>
-      <p class="rv d2">真实词卡就长这样。它还是一张好玩的卡：鼠标移上去，卡片随视角倾斜，镭射光泽跟着走；点「标熟」盖个章，自动换下一个词。</p>
-      <ul class="rv d2">
-        <li>三层 translateZ 视差：单词 42px / 释义 34px / 喇叭 34px</li>
-        <li>color-dodge 镭射层 + soft-light 高光，随鼠标坐标移动</li>
-        <li>触屏按住卡片滑动也能倾斜（幅度收敛）· 减弱动效时只保留点击</li>
-      </ul>
-      <div class="fx-chips rv d2" aria-label="本区生效的特效">
-        <button class="fx-chip" type="button" data-fx="11"><b>FX 11</b><i>3D 倾斜全息卡 · 鼠标移上去</i></button>
-        <button class="fx-chip" type="button" data-fx="16"><b>FX 16</b><i>滚动渐显</i></button>
-      </div>
+      <p class="rv d2">真实词卡就长这样：单词、音标、释义、英美发音，加上「标熟 / 先过 / 收藏」三个按钮。点「标熟」盖个章，自动换下一个词。</p>
     </div>
     <div>
       <div class="tilt-wrap rv d1" id="tilt">
@@ -443,53 +407,6 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </footer>
-
-
-<button class="lab-fab" id="lab-fab" type="button"><i></i>讲义 · 16 个技术点</button>
-<aside class="lab-panel" id="lab-panel" aria-hidden="true" aria-label="本页技术讲义">
-  <div class="lp-head"><b>本页技术讲义</b><button id="lab-close" type="button" aria-label="关闭">×</button></div>
-  <ol id="lab-list">
-    <li data-target=".hero"><span>01</span><div><b>视差滚动 Parallax</b><i>hero 四层 data-depth · rAF 统一 translate3d</i></div></li>
-    <li data-target="#hero-title"><span>02</span><div><b>模糊渐显 Blur Reveal</b><i>标题拆字 · blur(14px)→0，每字延迟 45ms</i></div></li>
-    <li data-target="#rn-underline"><span>03</span><div><b>手绘圈注 Rough Notation</b><i>内联 SVG 抖动路径 + stroke-dashoffset 描出</i></div></li>
-    <li data-target="#quote"><span>04</span><div><b>逐字点亮 Scroll Text Reveal</b><i>按字在视口的位置算 opacity 0.14→1</i></div></li>
-    <li data-target="#vf"><span>05</span><div><b>可变字重 Variable Font</b><i>Noto Serif SC 可变轴 · 字重随鼠标距离插值</i></div></li>
-    <li data-target="#dots"><span>06</span><div><b>点阵光场 Interactive Dot Grid</b><i>Canvas 点阵被鼠标推开、染红、缓动复位</i></div></li>
-    <li data-target=".hero-meta"><span>07</span><div><b>数字滚动 Count Up</b><i>1.5s easeOutExpo · tabular-nums 防跳动</i></div></li>
-    <li data-target="#cta-hero"><span>08</span><div><b>磁吸按钮 Magnetic</b><i>边缘 90px 内按钮与箭头向光标偏移</i></div></li>
-    <li data-target="#stack"><span>09</span><div><b>滚动卡片堆叠 Scroll Stack</b><i>sticky + 后卡压上前卡时缩小 6% 变暗 22%</i></div></li>
-    <li data-target="#cf"><span>10</span><div><b>3D 封面流 Coverflow</b><i>rotateY ±46° · 拖动 / 方向键 / 2.8s 自动播放</i></div></li>
-    <li data-target="#tilt"><span>11</span><div><b>三维倾斜全息卡 3D Tilt</b><i>rotateX/Y 16° · translateZ 分层 · 镭射跟随</i></div></li>
-    <li data-target="#top"><span>12</span><div><b>阅读进度条 Scroll Progress</b><i>顶部 3px 渐变条 · 只改 scaleX</i></div></li>
-    <li data-target="#theme-btn"><span>13</span><div><b>模式切换 · 纸白 ⇄ 整活</b><i>开关触发 · clip-path: circle() 从开关扩散换页</i></div></li>
-    <li data-target="#book"><span>14</span><div><b>3D 书页翻开 Card Flip</b><i>preserve-3d + rotateY(-180deg) + backface</i></div></li>
-    <li data-target=".ticker"><span>15</span><div><b>无限跑马灯 Marquee</b><i>内容复制两份 · translateX(-50%) · 悬停暂停</i></div></li>
-    <li data-target="#essentials"><span>16</span><div><b>滚动渐显 Scroll Reveal</b><i>IntersectionObserver + 错峰延迟</i></div></li>
-  </ol>
-  <div class="lp-tools">
-    <button type="button" class="tour-start" id="tour-start">▶ 自动导览 · 逐个看 16 个</button>
-    <button type="button" id="fx-toggle" title="在页面上标出每个效果的位置">FX 角标</button>
-  </div>
-  <div class="lp-foot">点任意一条会跳到对应位置并高亮。每项的完整拆解和可抄代码在同目录 <b>EFFECTS.md</b>。</div>
-</aside>
-
-
-<div class="tour-bar" id="tour-bar" role="status" aria-live="polite">
-  <div class="tour-no"><b id="tour-no">01</b><span id="tour-of">/ 16</span></div>
-  <div class="tour-txt"><b id="tour-title"></b><span id="tour-tip"></span></div>
-  <div class="tour-acts">
-    <button type="button" id="tour-prev" aria-label="上一项">←</button>
-    <button type="button" class="tour-next" id="tour-next">下一步 →</button>
-    <button type="button" id="tour-exit">退出</button>
-  </div>
-  <div class="tour-pg"><i id="tour-pg"></i></div>
-</div>
-
-
-<div class="rm-bar" id="rm-bar" role="status">
-  <span><b>检测到系统开启了「减少动态效果」</b>，浏览器把本页动效降级了——这就是你只看到很少效果的原因。</span>
-  <button type="button" id="rm-force">强制开启动效</button>
-</div>
 
 
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="星河后台通行码">
