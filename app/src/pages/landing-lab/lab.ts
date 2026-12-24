@@ -46,9 +46,8 @@ export function initLab(root: HTMLElement, env: LabEnv): () => void {
   const observers: IntersectionObserver[] = []
   const observe = (io: IntersectionObserver) => { observers.push(io); return io }
 
-  const nativeReduceInit = false /* 动效始终开启：不再按系统「减少动态效果」降级 */
-  let nativeReduce = nativeReduceInit
-  let reduce = nativeReduce /* 运行时可变：点左下角「强制开启动效」后置为 false */
+  /* 动效始终开启：不再按系统「减少动态效果」降级（原 reduce / nativeReduce 变量已随教学壳移除） */
+  const reduce = false
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches
 
   /* ── 主题色缓存（Canvas / 可变字重需要读 RGB 数值）── */
@@ -72,7 +71,7 @@ export function initLab(root: HTMLElement, env: LabEnv): () => void {
   }
 
   /* ══ 13 模式切换：纸白（本页）→ 整活（LandingFun），由外层做圆形擦除 ══ */
-  const themeBtn = $('#theme-btn'), sw = $('#funSwitch'), swBox = $('#swContainer')
+  const sw = $('#funSwitch'), swBox = $('#swContainer')
   on(sw, 'change', (e: Event) => {
     if (swBox) { swBox.classList.remove('bump'); void swBox.offsetWidth; swBox.classList.add('bump') }
     if (sw && sw.checked) env.toFun(e)
@@ -499,32 +498,6 @@ export function initLab(root: HTMLElement, env: LabEnv): () => void {
   on(book, 'click', (e: MouseEvent) => { if ((e.target as Element).closest('a')) return; flip() })
   on(book, 'keydown', (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip() } })
 
-  /* ══ 讲义面板 ══ */
-  const fab = $('#lab-fab'), panel = $('#lab-panel')
-  function toggleLab(force?: boolean) {
-    if (!panel) return
-    const on = force !== undefined ? force : !panel.classList.contains('on')
-    panel.classList.toggle('on', on); panel.setAttribute('aria-hidden', on ? 'false' : 'true')
-  }
-  on(fab, 'click', () => { toggleLab() })
-  on($('#lab-close'), 'click', () => { toggleLab(false) })
-  $$('#lab-list li').forEach((li) => {
-    on(li, 'click', () => {
-      const sel = li.dataset.target, target = $(sel); if (!target) return
-      if (sel === '#top' || sel === '.hero') { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) }
-      else { target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }) }
-      if (sel === '#theme-btn') {
-        if (!themeBtn) return
-        themeBtn.classList.remove('fx-flash'); void themeBtn.offsetWidth; themeBtn.classList.add('fx-flash')
-        later(() => { themeBtn.classList.remove('fx-flash') }, 1700)
-        return
-      }
-      target.classList.remove('fx-flash'); void target.offsetWidth; target.classList.add('fx-flash')
-      later(() => { target.classList.remove('fx-flash') }, 1700)
-      if (innerWidth < 1080) toggleLab(false)
-    })
-  })
-
   /* ══ 通行码 ══ */
   const gate = $('#gate'), gInput = $('#gate-input'), gErr = $('#gate-err')
   function openGate() {
@@ -542,116 +515,7 @@ export function initLab(root: HTMLElement, env: LabEnv): () => void {
     closeGate(); env.toAdmin()
   })
   on(document, 'keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Escape') { closeGate(); toggleLab(false); tourEnd() }
-    if ((e.key === 'n' || e.key === 'N') && !/input|textarea/i.test((document.activeElement as HTMLElement || {}).tagName || '')) toggleLab()
-  })
-
-  /* ══ FX 角标：点一下跳到该效果并高亮 ══ */
-  $$('.fx-chip').forEach((ch) => { on(ch, 'click', () => { fxJump(ch.dataset.fx) }) })
-
-  /* ══ 自动导览：按页面顺序带你走过 16 个效果 ══ */
-  const TOUR: any[] = [
-    { fx: '01', view: '.hero', top: true, title: '视差滚动 Parallax', tip: '在首屏移动鼠标、再轻轻滚动：五层元素（背景大字、静物图、文字、右下角的小卡片）以不同速度移动。' },
-    { fx: '02', view: '#hero-title', title: '模糊渐显 Blur Reveal', tip: '「神也背单词」五个字逐个从 blur(14px) 里浮现，每字延迟 45ms——刷新页面可再看一次。' },
-    { fx: '03', view: '#rn-underline', title: '手绘下划线 Rough Notation', tip: '副标题里这句话下方的红线：内联 SVG 抖动路径 + stroke-dashoffset 描出来的。宣言里那个圈「苦差事」同理。' },
-    { fx: '07', view: '.hero-meta', title: '数字滚动 Count Up', tip: '「5 本在架 / 6,766 词条」从 0 滚到目标值（easeOutExpo，1.5s）；刷新页面可重看。' },
-    { fx: '08', view: '#cta-hero', title: '磁吸按钮 Magnetic', tip: '把鼠标移到「现在就试试」附近：按钮朝光标偏移，里面的箭头再多走 55%。' },
-    { fx: '15', view: '.ticker-wrap', title: '无限跑马灯 Marquee', tip: '一句句话横向无限循环：内容写两份、整体左移 50%；鼠标悬停会暂停，两端做了渐隐遮罩。' },
-    { fx: '04', view: '#quote', title: '逐字点亮 Scroll Text Reveal', tip: '宣言里的字随滚动逐个从 14% 亮度升到 100%。等它停稳后，慢慢向下滚这一段看它熄灭再亮起。' },
-    { fx: '06', view: '#meaning', title: '点阵光场 Interactive Dot Grid', tip: '这一整段背景是 Canvas 点阵：鼠标划过，附近的点被推开、变红、变大，离开后缓动复位。' },
-    { fx: '05', view: '#vf', title: '可变字重 Variable Font', tip: '把鼠标移到「翻开书，现在就开始」上：离光标越近字重越大（200→900）、字往上升并染红；不动时自动起浪。' },
-    { fx: '09', view: '#stack', block: 'start', title: '滚动卡片堆叠 Scroll Stack', tip: '从这里向下滚：三张卡片依次 sticky 停在顶部；后一张压上来时，前一张缩小 6%、变暗 22%。', dur: 6500 },
-    { fx: '16', view: '#shelf .sec-head', block: 'start', title: '滚动渐显 Scroll Reveal', tip: '每段的标题、卡片、列表进入视口时上浮 26px 并淡入（IntersectionObserver，错峰 80/160ms）。' },
-    { fx: '10', view: '#cf', title: '3D 封面流 Coverflow', tip: '五本词书排成弧形：可拖动、点两侧封面、按 ← → 键、点下方圆点；每 2.8 秒自动翻一本，带倒影。', dur: 6500 },
-    { fx: '14', view: '#book', title: '3D 书页翻开 Card Flip', tip: '正在自动翻页：右页绕装订线 rotateY(-180deg) 转过去，露出「书里有什么」；你也可以点书页自己翻。',
-      enter: () => { if (book) book.classList.add('open') }, leave: () => { if (book) book.classList.remove('open') }, dur: 6000 },
-    { fx: '11', view: '#tilt', title: '3D 倾斜全息卡 3D Tilt', tip: '把鼠标移到词卡上：卡片随视角倾斜，单词 / 释义 / 按钮分成不同 Z 层，镭射与高光跟着光标走。', dur: 6000 },
-    { fx: '13', view: '#theme-btn', title: '模式切换 · 纸白 → 整活', tip: '右上角那个开关：拨到「整活」，整页会从开关位置圆形擦除成午夜黑金版；整活版里再拨回来，就回到这套纸白卷。', dur: 6000 },
-    { fx: '12', view: '.finale', flash: '#readbar', title: '阅读进度条 Scroll Progress', tip: '页面最顶部那条 3px 朱砂细线：随滚动 scaleX 0→1。现在停在收尾区，它接近满格——只改 transform，不触发重排。', dur: 5500 }
-  ]
-  const fxMap: Record<string, any> = {}
-  TOUR.forEach((s) => { fxMap[s.fx] = s })
-  function flashEl(sel: string) {
-    const e = $(sel); if (!e) return
-    e.classList.remove('fx-flash'); void e.offsetWidth; e.classList.add('fx-flash')
-    later(() => { e.classList.remove('fx-flash') }, 1700)
-  }
-  function fxJump(id: string) {
-    const s = fxMap[id]; if (!s) return
-    if (s.top) { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) }
-    else { const e = $(s.view); if (e) e.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }) }
-    later(() => { flashEl(s.flash || s.view) }, reduce ? 60 : 520)
-    toast('FX ' + s.fx + ' · ' + s.title)
-  }
-  const tour = { on: false, i: -1, auto: 0 }
-  const tBar = $('#tour-bar'), tNo = $('#tour-no'), tTitle = $('#tour-title'), tTip = $('#tour-tip'), tPg = $('#tour-pg')
-  function tourGo(n: number) {
-    if (!tour.on) return
-    const cur = TOUR[tour.i]
-    if (cur && cur.leave) cur.leave()
-    clearTimeout(tour.auto)
-    const s = TOUR[n]
-    if (!s) { tourEnd(); return }
-    tour.i = n
-    const dur = s.dur || 5200
-    if (tNo) tNo.textContent = ('0' + (n + 1)).slice(-2)
-    if (tTitle) tTitle.textContent = 'FX ' + s.fx + ' · ' + s.title
-    if (tTip) tTip.textContent = s.tip
-    if (s.top) { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) }
-    else { const e = $(s.view); if (e) e.scrollIntoView({ block: s.block || 'center', behavior: reduce ? 'auto' : 'smooth' }) }
-    if (s.enter) later(() => { if (tour.on && tour.i === n) s.enter() }, reduce ? 0 : 650)
-    later(() => { if (tour.on && tour.i === n) flashEl(s.flash || s.view) }, reduce ? 80 : 560)
-    if (tPg) {
-      tPg.style.transitionDuration = '0ms'; tPg.style.width = '0%'
-      void tPg.offsetWidth
-      tPg.style.transitionDuration = dur + 'ms'; tPg.style.width = '100%'
-    }
-    tour.auto = later(() => { if (tour.on && tour.i === n) tourGo(n + 1) }, dur)
-  }
-  function tourStart() {
-    if (tour.on) return
-    tour.on = true; toggleLab(false); if (tBar) tBar.classList.add('on'); tourGo(0)
-  }
-  function tourEnd() {
-    if (!tour.on) return
-    clearTimeout(tour.auto)
-    const cur = TOUR[tour.i]; if (cur && cur.leave) cur.leave()
-    tour.on = false; tour.i = -1; if (tBar) tBar.classList.remove('on'); if (tPg) tPg.style.width = '0%'
-  }
-  on($('#tour-start'), 'click', tourStart)
-  on($('#tour-next'), 'click', () => { if (tour.on) tourGo(tour.i + 1) })
-  on($('#tour-prev'), 'click', () => { if (tour.on) tourGo(tour.i - 1) })
-  on($('#tour-exit'), 'click', tourEnd)
-
-  /* ══ FX 角标开关（讲义面板里）══ */
-  const fxToggle = $('#fx-toggle')
-  function syncFxToggle() {
-    if (!fxToggle) return
-    const on = htmlRoot.classList.contains('show-fx')
-    fxToggle.classList.toggle('on', on); fxToggle.setAttribute('aria-pressed', on ? 'true' : 'false')
-  }
-  syncFxToggle()
-  on(fxToggle, 'click', () => {
-    const on = !htmlRoot.classList.contains('show-fx')
-    htmlRoot.classList.toggle('show-fx', on)
-    try { localStorage.setItem('lab-fx', on ? '1' : '0') } catch (e) { /* ignore */ }
-    syncFxToggle()
-    toast(on ? '已显示 FX 角标：页面上每个效果旁都有标注，点它可跳转' : '已隐藏 FX 角标（可在讲义面板重新打开）')
-  })
-
-  /* ══ 系统「减少动态效果」检测：提示条 + 强制开启 ══ */
-  const rmBar = $('#rm-bar')
-  if (nativeReduce && rmBar) rmBar.classList.add('on')
-  on($('#rm-force'), 'click', () => {
-    htmlRoot.classList.add('force-motion')
-    reduce = false; nativeReduce = false
-    if (rmBar) rmBar.classList.remove('on')
-    initReveal()
-    countUp()
-    buildRough()
-    resetCfTimer()
-    measureVf()
-    toast('已强制开启动效（本次会话）')
+    if (e.key === 'Escape') closeGate()
   })
 
   /* ══ 统一 rAF 循环：滚动相关 + 常驻系统 ══ */
@@ -686,6 +550,5 @@ export function initLab(root: HTMLElement, env: LabEnv): () => void {
     observers.forEach((o) => { try { o.disconnect() } catch (e) { /* noop */ } })
     cleanups.forEach((f) => { try { f() } catch (e) { /* noop */ } })
     try { speechSynthesis.cancel() } catch (e) { /* noop */ }
-    htmlRoot.classList.remove('show-fx', 'force-motion')
   }
 }

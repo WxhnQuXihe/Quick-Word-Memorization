@@ -1,18 +1,18 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-24 21:55 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `5f4a6e7` · 已推送 origin/main · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-24 22:23 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `c131703` · 已推送 origin/main · 有未提交修正 · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
 
 | 字段 | 值 |
 |---|---|
-| 状态 | 已完成 |
-| 当前任务 | 页脚署名删除 + 死代码清理 + 文档同步：`5f4a6e7` 已部署（deploy-shorthand run 51597838952 success；线上 Landing-wxg96Taw.js 已无署名文字与 fun-force-fx） |
-| 下一步 | 无；新窗口先读本文件，有新需求再开 |
+| 状态 | 进行中 |
+| 当前任务 | lab.ts 教学壳清理：讲义面板 / 自动导览 / FX 角标 / 减少动效条全部逻辑与样式已删（-218 行，Landing chunk 199→186KB），reduce 常量化 |
+| 下一步 | commit + push → deploy-shorthand → 线上复验 |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-24 21:55 |
+| 最后更新 | 2026-12-24 22:23 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -102,3 +102,4 @@ npm run build
 - `191f721`：生产落地页去开发化——删除讲义面板 / 自动导览 / FX 角标 / FX·NEW 标签 / vf 与技术讲解段落 / 减少动效提示条；两卷动效改为始终开启（无按钮不降级，原型同步）。原型 `功能实现说明.md` 已同步说明。
 - 2026-12-24 21:45：删两卷页脚「开关组件改编自 Uiverse Switch by Galahhad (MIT)」署名文字（生产 + 原型；来源声明保留在 `lab.css` / `landing.css` 头部注释，满足 MIT）；清死代码（`LandingFun.vue` 的 fun-force-fx 恢复块、`Landing.vue` reduced() 对已删除的 force-motion/force-fx 类的检查、`LandingLab.vue` 过时注释）；README §10.1 新增双卷落地页说明、FRONTEND_FEATURES §2.1 重写为当前实现；`vue-tsc` + `build` 通过。
 - 2026-12-24 21:55：push 成功 `5f4a6e7`；deploy-shorthand run 51597838952 success（build-android 51597839089 同步）；线上 `/assets/Landing-wxg96Taw.js` 复验：无署名文字、无 fun-force-fx、纸白卷页脚正常。
+- 2026-12-24 22:23：lab.ts 教学壳大清理——讲义面板（fab/panel/list）+ 自动导览（TOUR/tourGo/tourStart/End）+ FX 角标（chip 点击/fx-toggle/show-fx）+ 减少动效条（rm-bar/rm-force）+ N 快捷键全部删除，`reduce` 常量化为 false；lab.css 同步删对应样式（-75 行）；LandingLab.vue 删空 `.sec-chips` 容器与 unmount 的 show-fx/force-motion 清理；净 -218 行，Landing chunk 199KB→186.5KB。`vue-tsc` ✓ `build` ✓；headless 回归：默认纸白（hero/5 本封面流/38 逐字/通行码可开）、开关切整活（gala+mode=fun）与切回（day+mode=paper）、刷新记忆、手机 390 无溢出、全程 0 JS 错误。原型 landing-lab 保留教学壳不动（契约 id `#theme-btn/#funSwitch/#swContainer` 未受影响）。

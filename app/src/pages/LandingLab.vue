@@ -44,7 +44,6 @@ onBeforeUnmount(() => {
   if (st) st.remove()
   labStyle = null
   document.documentElement.dataset.theme = prevTheme
-  document.documentElement.classList.remove('show-fx', 'force-motion')
   if (metaEl) metaEl.setAttribute('content', prevThemeColor || '#F5F1E8')
 })
 </script>
@@ -145,8 +144,6 @@ onBeforeUnmount(() => {
 
 <section class="sec manifesto" id="meaning">
   <canvas class="dots" id="dots" aria-hidden="true"></canvas>
-  <div class="sec-chips">
-  </div>
   <div class="wrap">
     <div class="mark rv"><b>01</b>关于 · Why god also memorizes</div>
     <p class="quote" id="quote">背单词不该是<br>一件<span class="rn-circle" id="rn-circle">苦差事</span>。<em>翻开书，现在就开始，</em><br><span class="dim">让每一个词，</span><br>走成通往神明的台阶。</p>
