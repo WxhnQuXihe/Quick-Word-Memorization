@@ -1,15 +1,15 @@
 /* eslint-disable */
 // @ts-nocheck
-/* 神也背单词 · 官网落地页（纸白 ⇄ 整活 双模式）交互脚本
+/* 神也背单词 · 官网落地页（整活卷 = 午夜黑金 Midnight Gala）交互脚本
  * 由 prototype/landing-fun/index.html 移植；所有节点查询限定在 root 内，
  * 事件 / 定时器 / rAF / Observer 在 unmount 时统一清理。
  */
 
 export interface LandingEnv {
-  /** 当前是否整活（午夜黑金）模式，由 <html class="gala"> 标记 */
+  /** 整活版恒为 true（纸白 = landing-lab 原版，由外层 Landing.vue 切换） */
   isFun: () => boolean
-  /** 切换模式：注入/移除午夜黑金样式表、切 html.gala、meta theme-color，可选持久化 */
-  applyMode: (fun: boolean, persist: boolean) => void
+  /** 开关拨回「纸白」：由外层做圆形擦除并切回 LandingLab */
+  toPaper: (e: Event) => void
 }
 
 export function initLanding(root: HTMLElement, env: LandingEnv): () => void {
@@ -627,34 +627,16 @@ export function initLanding(root: HTMLElement, env: LandingEnv): () => void {
     }
   }
 
-  /* ── 纸白 ⇄ 整活 开关：同一页原地切换（不跳转），并记住选择 ── */
+  /* ── 纸白 ⇄ 整活 开关：整活 → 纸白（landing-lab 原版），由外层做擦除切换 ── */
   const sw = $('#funSwitch'), swBox = $('#swContainer')
   const swPaper = $('#swPaper'), swFun = $('#swFun')
-  function applyMode(fun: boolean, persist: boolean) {
-    env.applyMode(fun, persist)
-    if (sw) sw.checked = fun
-    if (swPaper) swPaper.classList.toggle('on', !fun)
-    if (swFun) swFun.classList.toggle('on', fun)
-  }
-  applyMode(isFun(), false)
-  function afterMode(fun: boolean) {
-    toast(fun ? '已切到整活模式 · 午夜黑金' : '已切回纸白模式')
-    if (fun) funEvent()
-  }
-  function setMode(fun: boolean) {
-    if (RM) { applyMode(fun, true); afterMode(fun); return }
-    const r = swBox.getBoundingClientRect()
-    const w = document.createElement('div')
-    w.className = 'mode-wipe'
-    w.style.setProperty('--lx', (r.left + r.width / 2) + 'px')
-    w.style.setProperty('--ly', (r.top + r.height / 2) + 'px')
-    w.style.background = fun ? '#0a0a0d' : '#f6f1e4'
-    document.body.appendChild(w)
-    later(() => { applyMode(fun, true); w.remove(); afterMode(fun) }, 480)
-  }
-  on(sw, 'change', () => {
+  if (sw) sw.checked = true
+  if (swPaper) swPaper.classList.remove('on')
+  if (swFun) swFun.classList.add('on')
+  on(sw, 'change', (e: Event) => {
     if (swBox) { swBox.classList.remove('bump'); void swBox.offsetWidth; swBox.classList.add('bump') }
-    setMode(sw.checked)
+    if (sw && !sw.checked) env.toPaper(e)
+    else if (sw) sw.checked = true
   })
 
   /* ── 「开启全部特效」提示条（同纸白卷 rm-bar 的行为）── */
@@ -685,6 +667,6 @@ export function initLanding(root: HTMLElement, env: LandingEnv): () => void {
     timers.forEach((id) => { clearTimeout(id); clearInterval(id) })
     cleanups.forEach((f) => { try { f() } catch (e) { /* noop */ } })
     document.body.classList.remove('has-cursor', 'jolt', 'wobble')
-    document.querySelectorAll('.stampmark, .abrain, .mode-wipe').forEach((n) => n.remove())
+    document.querySelectorAll('.stampmark, .abrain').forEach((n) => n.remove())
   }
 }

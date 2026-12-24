@@ -4,10 +4,11 @@ import baseCss from './landing-fun/landing.css?raw'
 import galaCss from './landing-fun/gala.css?raw'
 import { initLanding } from './landing-fun/landing'
 
-/* 神也背单词 · 官网落地页（纸白 ⇄ 整活 二合一，由右上角开关原地切换并记住选择） */
+/* 神也背单词 · 官网落地页（整活卷 = 午夜黑金 Midnight Gala）
+ * 纸白卷是 landing-lab 原版（LandingLab.vue）；右上角开关拨回「纸白」由外层 Landing.vue 切换。 */
 
+const emit = defineEmits<{ (e: 'toPaper', ev: Event): void }>()
 const root = ref<HTMLElement | null>(null)
-const fun = ref(false)
 
 let baseStyle: HTMLStyleElement | null = null
 let galaStyle: HTMLStyleElement | null = null
@@ -16,61 +17,39 @@ let prevColorScheme = ''
 const metaEl = document.querySelector('meta[name="theme-color"]')
 const prevThemeColor = metaEl ? metaEl.getAttribute('content') || '' : ''
 
-function ensureBase() {
-  if (baseStyle) return
+/* 首帧前就注入基础样式与午夜黑金覆盖层，避免闪烁 */
+if (!document.getElementById('landing-base-css')) {
   baseStyle = document.createElement('style')
   baseStyle.id = 'landing-base-css'
   baseStyle.textContent = baseCss
   document.head.appendChild(baseStyle)
 }
-
-function applyMode(next: boolean, persist = false) {
-  fun.value = next
-  if (next) {
-    if (!galaStyle) {
-      galaStyle = document.createElement('style')
-      galaStyle.id = 'landing-gala-css'
-      galaStyle.textContent = galaCss
-      document.head.appendChild(galaStyle)
-    }
-  } else if (galaStyle) {
-    galaStyle.remove()
-    galaStyle = null
-  }
-  document.documentElement.classList.toggle('gala', next)
-  if (metaEl) metaEl.setAttribute('content', next ? '#0a0a0d' : '#f6f1e4')
-  if (persist) {
-    try {
-      localStorage.setItem('landing-mode', next ? 'fun' : 'paper')
-    } catch {
-      /* 隐私模式忽略 */
-    }
-  }
+if (!document.getElementById('landing-gala-css')) {
+  galaStyle = document.createElement('style')
+  galaStyle.id = 'landing-gala-css'
+  galaStyle.textContent = galaCss
+  document.head.appendChild(galaStyle)
 }
-
-const isFun = () => document.documentElement.classList.contains('gala')
-
-/* 在首次渲染前就注入纸白样式与已保存的模式，避免闪烁 */
-ensureBase()
-let initialFun = false
-try {
-  initialFun = localStorage.getItem('landing-mode') === 'fun'
-} catch {
-  /* 隐私模式忽略 */
-}
+document.documentElement.classList.add('gala')
+if (metaEl) metaEl.setAttribute('content', '#0a0a0d')
 prevColorScheme = document.documentElement.style.colorScheme
-applyMode(initialFun, false)
+document.documentElement.style.colorScheme = 'light'
 
 onMounted(() => {
-  document.documentElement.style.colorScheme = 'light'
-  if (root.value) cleanup = initLanding(root.value, { isFun, applyMode })
+  if (root.value) {
+    cleanup = initLanding(root.value, {
+      isFun: () => true,
+      toPaper: (ev) => emit('toPaper', ev)
+    })
+  }
 })
 
 onBeforeUnmount(() => {
   if (cleanup) cleanup()
   cleanup = null
-  if (baseStyle) { baseStyle.remove(); baseStyle = null }
-  if (galaStyle) { galaStyle.remove(); galaStyle = null }
+  const bs = document.getElementById('landing-base-css'); if (bs) bs.remove()
+  const gs = document.getElementById('landing-gala-css'); if (gs) gs.remove()
+  baseStyle = null; galaStyle = null
   document.documentElement.classList.remove('gala', 'rm')
   if (metaEl) metaEl.setAttribute('content', prevThemeColor || '#F5F1E8')
   document.documentElement.style.colorScheme = prevColorScheme
@@ -117,7 +96,7 @@ onBeforeUnmount(() => {
         <div class="sw-wrap" title="纸白 ⇄ 整活">
           <span class="sw-lbl" id="swPaper">纸白</span>
           <label class="theme-switch" aria-label="纸白与整活模式切换">
-            <input type="checkbox" class="theme-switch__checkbox" id="funSwitch" :checked="fun" />
+            <input type="checkbox" class="theme-switch__checkbox" id="funSwitch" checked />
             <div class="theme-switch__container" id="swContainer">
               <div class="theme-switch__clouds"></div>
               <div class="theme-switch__stars-container" aria-hidden="true">
