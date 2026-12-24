@@ -1,18 +1,18 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-24 22:36 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `54d8737` · 已推送 origin/main · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-24 23:54 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `9f00d8d` · 已推送 origin/main · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
 
 | 字段 | 值 |
 |---|---|
-| 状态 | 已完成 |
-| 当前任务 | 教学壳大清理全部部署：`bb2a79b`（lab.ts/lab.css -218 行）+ `54d8737`（landing.css 死 .fx-bar）；线上 Landing-mvpkzg3e.js 九项残留关键词全部为 False |
-| 下一步 | 无；新窗口先读本文件，有新需求再开 |
-| 阻塞 | 无 |
-| 最后更新 | 2026-12-24 22:36 |
+| 状态 | 阻塞 |
+| 当前任务 | 【明日继续】手机端整活卷视频不可见排查：已确认 390 视口下 `.frame` 塌缩成 3×2px（视频本身 1600×900 avc1/level4.0/1.6MB/moov 在头部、playback 正常 currentTime 在走）→ 问题在 CSS 布局不在视频文件 |
+| 下一步 | 排查 `.hero-art/.frame` 在窄屏下宽度塌缩的根因（怀疑某祖先容器宽度 0 或 grid 收缩），修复后构建部署；勿重传视频 |
+| 阻塞 | 等 2026-12-25 用户继续 |
+| 最后更新 | 2026-12-24 23:54 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -105,3 +105,8 @@ npm run build
 - 2026-12-24 22:23：lab.ts 教学壳大清理——讲义面板（fab/panel/list）+ 自动导览（TOUR/tourGo/tourStart/End）+ FX 角标（chip 点击/fx-toggle/show-fx）+ 减少动效条（rm-bar/rm-force）+ N 快捷键全部删除，`reduce` 常量化为 false；lab.css 同步删对应样式（-75 行）；LandingLab.vue 删空 `.sec-chips` 容器与 unmount 的 show-fx/force-motion 清理；净 -218 行，Landing chunk 199KB→186.5KB。`vue-tsc` ✓ `build` ✓；headless 回归：默认纸白（hero/5 本封面流/38 逐字/通行码可开）、开关切整活（gala+mode=fun）与切回（day+mode=paper）、刷新记忆、手机 390 无溢出、全程 0 JS 错误。原型 landing-lab 保留教学壳不动（契约 id `#theme-btn/#funSwitch/#swContainer` 未受影响）。
 - 2026-12-24 22:31：push 成功 `bb2a79b`；deploy-shorthand run 51604056487 success；线上复验发现 landing-fun/landing.css 还残留死的 `.fx-bar`（旧「开启全部特效」提示条样式，无 JS/模板引用）→ 删除并 build 通过（Landing chunk 186.5→185.3KB），待推送部署。
 - 2026-12-24 22:36：push 成功 `54d8737`；deploy-shorthand run 51605479928 success；线上 `Landing-mvpkzg3e.js` 复验：lab-fab / lab-panel / tour-bar / fx-chip / rm-bar / toggleLab / tourGo / fx-flash / show-fx 九项全部为 False——教学壳清理闭环。教学壳清理累计净 -260 行，Landing chunk 199KB→185.3KB。
+- 2026-12-24 23:54 | 【存档·明日继续】用户反馈手机端看不到黑色模式（整活卷）视频。排查进展：
+  - 视频文件无问题：`hero.mp4` 1600×900、avc1 High Profile level 4.0、1.6MB、moov 在文件头（流式友好），线上 headless 390 视口下 readyState=4、currentTime 在走、无 404；
+  - 真问题：`.frame` 实测塌缩为 3×2px（video 绝对定位随之为 1×0px），`.hero-art` 也只有 27×36px——祖先链宽度塌了；桌面 1440 下正常；
+  - 疑点：980px 断点里 `.frame{aspect-ratio:4/3}` 依赖宽度撑高，宽度 0 时高度为 0；`.hero-grid` 单列后 `.hero-art` 的宽度来源待查；
+  - 明日计划：从 `.hero` → `.hero-grid` → `.hero-art` 逐级 getBoundingClientRect 定位塌缩源头，修复 CSS 后 typecheck/build + 390 视口复测（frame 应为 ~358×269px）→ 部署。相关文件：`app/src/pages/landing-fun/landing.css`（980px 断点）、`LandingFun.vue`；对照桌面正常布局在 126/159/160 行。检查脚本可复用 `%TEMP%\mob-frame-check.cjs`。
