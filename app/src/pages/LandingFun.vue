@@ -104,7 +104,9 @@ onBeforeUnmount(() => {
               </div>
               <div class="theme-switch__circle-container">
                 <div class="theme-switch__sun-moon-container">
-                  <div class="theme-switch__moon"></div>
+                  <div class="theme-switch__moon">
+                <div class="theme-switch__spot"></div><div class="theme-switch__spot"></div><div class="theme-switch__spot"></div>
+              </div>
                 </div>
               </div>
             </div>
