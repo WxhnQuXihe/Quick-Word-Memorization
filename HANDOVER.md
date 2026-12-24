@@ -1,7 +1,7 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-23 22:36 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `e252381` · 已推送 origin/main · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-24 19:06 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `10ccaf1` · 已推送 origin/main · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
@@ -9,10 +9,10 @@
 | 字段 | 值 |
 |---|---|
 | 状态 | 已完成 |
-| 当前任务 | 折线图椭圆修复 + 总览/词条/顶栏效果增强：`e252381` 已推送并部署（deploy-shorthand run 51542247199 success，线上 index-CgUG4ZEq.js） |
-| 下一步 | 无；等用户看完线上效果再提新需求（候选：反馈页真分页、其他页面同款效果） |
+| 当前任务 | 官网落地页二合一（纸白 ⇄ 午夜黑金整活，同页开关切换）：`214efe0` + `10ccaf1` 已推送并部署（deploy-shorthand run 51570884305 success；线上 index-Uup_YKiv.js，`/landing/hero.mp4` 200） |
+| 下一步 | 无；等用户看完线上效果再提新需求（旧版 DesktopLanding.vue / MobileLanding.vue 已删除，历史在 git 里） |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-24 16:20 |
+| 最后更新 | 2026-12-24 19:06 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -90,3 +90,5 @@ npm run build
 | 2026-12-23 22:36 | push 成功 `2ed8347`；deploy-shorthand run 51356222170 success；build-android run 51356222022 success；线上 /admin/ 用 index-DhzSybQC.js |
 | 2026-12-24 16:20 | push 成功 `e252381`；deploy-shorthand run 51542247199 success；线上 /admin/ 已切 index-CgUG4ZEq.js（含 cmdk 样式） |
 | 2026-12-24 12:10 | 修折线图圆点椭圆（`preserveAspectRatio="none"` 拉伸 → viewBox 跟随容器宽度，1 单位 = 1px）+ 悬停十字线/真实数值浮层 + 数字滚动 `AnimatedNumber` + 折线描线/圆点入场 + KPI 数字归位 + Ctrl+K 命令面板（真实检索词条/用户，可带 ?kw= 跳转）+ 页面切换过渡 + 极光鼠标视差 + 词条页自定义波形发音播放器（替换原生 audio）+ 加载骨架屏；typecheck/build ✓，1440/2560/390 截图自检 ✓；待用户确认推送 |
+| 2026-12-24 18:50 | 原型 `prototype/landing-fun/index.html`：去掉「图一乐/别当真」「看它多抽象」，试背卡删假例句；纸白/午夜黑金二合一（`<style id="gala" media="not all">` + `html.gala`，开关原地切换 + 圆形擦除 + `localStorage['landing-mode']` 记忆，默认纸白） |
+| 2026-12-24 19:06 | 落地页移植进生产：新增 `app/src/pages/LandingFun.vue` + `landing-fun/{landing.css,gala.css,landing.ts}`，`Landing.vue` 改为渲染它，删 `DesktopLanding.vue`/`MobileLanding.vue`；视频压到 1.6MB 放 `app/public/landing/hero.mp4`（生产 `/landing/hero.mp4`）。push `214efe0`（漏 add Landing.vue 致首次 CI 失败）→ `10ccaf1`；首次 run 因 Maven Central 429 失败，rerun `51570884305` success；线上首页/视频/双模式切换 headless 复检通过、unmount 样式清理通过 |
