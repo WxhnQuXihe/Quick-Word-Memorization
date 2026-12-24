@@ -1,18 +1,18 @@
 # Shorthand 交接文档
 
 > 最后更新：2026-12-23 22:36 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `2ed8347` · 已推送 origin/main · 未跟踪：`.memsearch/`
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `e252381` · 已推送 origin/main · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
 
 | 字段 | 值 |
 |---|---|
-| 状态 | 待验证 |
-| 当前任务 | 修总览折线图数据点被拉成椭圆（改为 viewBox 跟随容器像素宽）+ 总览/词条/顶栏效果增强（详见更新记录），本地已改、typecheck/build ✓、headless 截图自检 ✓，**未 commit、未部署** |
-| 下一步 | 等用户确认后 commit / push（deploy-shorthand 自动部署）；用户确认后可继续做其余页面（反馈分页、更多效果） |
+| 状态 | 已完成 |
+| 当前任务 | 折线图椭圆修复 + 总览/词条/顶栏效果增强：`e252381` 已推送并部署（deploy-shorthand run 51542247199 success，线上 index-CgUG4ZEq.js） |
+| 下一步 | 无；等用户看完线上效果再提新需求（候选：反馈页真分页、其他页面同款效果） |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-24 12:10 |
+| 最后更新 | 2026-12-24 16:20 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -88,4 +88,5 @@ npm run build
 | 2026-12-23 22:18 | 用户要求删除底部文字：移除 AdminLayout 的 footer-note（含相关 CSS） |
 | 2026-12-23 22:26 | 用户端 Shelf 页头：去掉「书桌 · 词书 / 书架」改「神也背单词」，保留 Hi 用户·即将成神 |
 | 2026-12-23 22:36 | push 成功 `2ed8347`；deploy-shorthand run 51356222170 success；build-android run 51356222022 success；线上 /admin/ 用 index-DhzSybQC.js |
+| 2026-12-24 16:20 | push 成功 `e252381`；deploy-shorthand run 51542247199 success；线上 /admin/ 已切 index-CgUG4ZEq.js（含 cmdk 样式） |
 | 2026-12-24 12:10 | 修折线图圆点椭圆（`preserveAspectRatio="none"` 拉伸 → viewBox 跟随容器宽度，1 单位 = 1px）+ 悬停十字线/真实数值浮层 + 数字滚动 `AnimatedNumber` + 折线描线/圆点入场 + KPI 数字归位 + Ctrl+K 命令面板（真实检索词条/用户，可带 ?kw= 跳转）+ 页面切换过渡 + 极光鼠标视差 + 词条页自定义波形发音播放器（替换原生 audio）+ 加载骨架屏；typecheck/build ✓，1440/2560/390 截图自检 ✓；待用户确认推送 |
