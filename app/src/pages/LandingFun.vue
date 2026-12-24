@@ -95,7 +95,6 @@ onBeforeUnmount(() => {
       </div>
       <div class="gright">
         <div class="sw-wrap" title="纸白 ⇄ 整活">
-          <span class="sw-lbl" id="swPaper">纸白</span>
           <label class="theme-switch" aria-label="纸白与整活模式切换">
             <input type="checkbox" class="theme-switch__checkbox" id="funSwitch" checked />
             <div class="theme-switch__container" id="swContainer">
@@ -112,9 +111,7 @@ onBeforeUnmount(() => {
               </div>
             </div>
           </label>
-          <span class="sw-lbl" id="swFun">整活</span>
         </div>
-        <router-link class="nav-cta" to="/shelf">翻开书 →</router-link>
       </div>
     </nav>
 
