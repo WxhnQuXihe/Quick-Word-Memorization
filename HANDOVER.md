@@ -1,18 +1,18 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-24 22:31 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `bb2a79b` · 已推送 origin/main · 有未提交修正 · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-24 22:36 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `54d8737` · 已推送 origin/main · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
 
 | 字段 | 值 |
 |---|---|
-| 状态 | 进行中 |
-| 当前任务 | 教学壳清理收尾：lab.ts/lab.css 主清理已部署（bb2a79b，run 51604056487 success）；补充删 landing.css 死的 .fx-bar 块，已 build 通过待推送 |
-| 下一步 | commit + push → deploy → 线上复验 rm-bar 归零 |
+| 状态 | 已完成 |
+| 当前任务 | 教学壳大清理全部部署：`bb2a79b`（lab.ts/lab.css -218 行）+ `54d8737`（landing.css 死 .fx-bar）；线上 Landing-mvpkzg3e.js 九项残留关键词全部为 False |
+| 下一步 | 无；新窗口先读本文件，有新需求再开 |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-24 22:31 |
+| 最后更新 | 2026-12-24 22:36 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -104,3 +104,4 @@ npm run build
 - 2026-12-24 21:55：push 成功 `5f4a6e7`；deploy-shorthand run 51597838952 success（build-android 51597839089 同步）；线上 `/assets/Landing-wxg96Taw.js` 复验：无署名文字、无 fun-force-fx、纸白卷页脚正常。
 - 2026-12-24 22:23：lab.ts 教学壳大清理——讲义面板（fab/panel/list）+ 自动导览（TOUR/tourGo/tourStart/End）+ FX 角标（chip 点击/fx-toggle/show-fx）+ 减少动效条（rm-bar/rm-force）+ N 快捷键全部删除，`reduce` 常量化为 false；lab.css 同步删对应样式（-75 行）；LandingLab.vue 删空 `.sec-chips` 容器与 unmount 的 show-fx/force-motion 清理；净 -218 行，Landing chunk 199KB→186.5KB。`vue-tsc` ✓ `build` ✓；headless 回归：默认纸白（hero/5 本封面流/38 逐字/通行码可开）、开关切整活（gala+mode=fun）与切回（day+mode=paper）、刷新记忆、手机 390 无溢出、全程 0 JS 错误。原型 landing-lab 保留教学壳不动（契约 id `#theme-btn/#funSwitch/#swContainer` 未受影响）。
 - 2026-12-24 22:31：push 成功 `bb2a79b`；deploy-shorthand run 51604056487 success；线上复验发现 landing-fun/landing.css 还残留死的 `.fx-bar`（旧「开启全部特效」提示条样式，无 JS/模板引用）→ 删除并 build 通过（Landing chunk 186.5→185.3KB），待推送部署。
+- 2026-12-24 22:36：push 成功 `54d8737`；deploy-shorthand run 51605479928 success；线上 `Landing-mvpkzg3e.js` 复验：lab-fab / lab-panel / tour-bar / fx-chip / rm-bar / toggleLab / tourGo / fx-flash / show-fx 九项全部为 False——教学壳清理闭环。教学壳清理累计净 -260 行，Landing chunk 199KB→185.3KB。
