@@ -1,7 +1,7 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-24 19:06 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `10ccaf1` · 已推送 origin/main · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-24 19:45 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `1f66a06` · 已推送 origin/main · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
@@ -9,10 +9,10 @@
 | 字段 | 值 |
 |---|---|
 | 状态 | 已完成 |
-| 当前任务 | 官网落地页二合一（纸白 ⇄ 午夜黑金整活，同页开关切换）：`214efe0` + `10ccaf1` 已推送并部署（deploy-shorthand run 51570884305 success；线上 index-Uup_YKiv.js，`/landing/hero.mp4` 200） |
-| 下一步 | 无；等用户看完线上效果再提新需求（旧版 DesktopLanding.vue / MobileLanding.vue 已删除，历史在 git 里） |
+| 当前任务 | 官网落地页二合一改版：白天 = 纸白卷（`LandingLab.vue`，landing-lab 原版 16 个动效），右上角开关圆形擦除切到整活卷（`LandingFun.vue`，午夜黑金），由 `Landing.vue` 用 `localStorage['landing-mode']` 调度；`1f66a06` 已推送并部署（run 51574022789 success；线上 index-D7twMQNn.js） |
+| 下一步 | 无；等用户看完线上效果再提新需求 |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-24 19:06 |
+| 最后更新 | 2026-12-24 19:45 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -92,3 +92,4 @@ npm run build
 | 2026-12-24 12:10 | 修折线图圆点椭圆（`preserveAspectRatio="none"` 拉伸 → viewBox 跟随容器宽度，1 单位 = 1px）+ 悬停十字线/真实数值浮层 + 数字滚动 `AnimatedNumber` + 折线描线/圆点入场 + KPI 数字归位 + Ctrl+K 命令面板（真实检索词条/用户，可带 ?kw= 跳转）+ 页面切换过渡 + 极光鼠标视差 + 词条页自定义波形发音播放器（替换原生 audio）+ 加载骨架屏；typecheck/build ✓，1440/2560/390 截图自检 ✓；待用户确认推送 |
 | 2026-12-24 18:50 | 原型 `prototype/landing-fun/index.html`：去掉「图一乐/别当真」「看它多抽象」，试背卡删假例句；纸白/午夜黑金二合一（`<style id="gala" media="not all">` + `html.gala`，开关原地切换 + 圆形擦除 + `localStorage['landing-mode']` 记忆，默认纸白） |
 | 2026-12-24 19:06 | 落地页移植进生产：新增 `app/src/pages/LandingFun.vue` + `landing-fun/{landing.css,gala.css,landing.ts}`，`Landing.vue` 改为渲染它，删 `DesktopLanding.vue`/`MobileLanding.vue`；视频压到 1.6MB 放 `app/public/landing/hero.mp4`（生产 `/landing/hero.mp4`）。push `214efe0`（漏 add Landing.vue 致首次 CI 失败）→ `10ccaf1`；首次 run 因 Maven Central 429 失败，rerun `51570884305` success；线上首页/视频/双模式切换 headless 复检通过、unmount 样式清理通过 |
+| 2026-12-24 19:45 | 用户纠正「正常版是 landing-lab 原版，由开关切到 fun」：新增 `LandingLab.vue` + `landing-lab/{lab.css,lab.ts}`（移植 lab 16 动效/讲义面板/导览/通行码→`/login`，删词卡假例句、页脚「非线上页面」）；`LandingFun.vue/landing.ts` 去掉纸白模式恒为午夜黑金；`Landing.vue` 按 `landing-mode` 切组件 + 圆形擦除；原型 `landing-lab` 导航换成 Galahhad 开关跳 fun、`landing-fun` 开关跳回 lab（并删固定「整活版→」链接）；资源 `hero-peaks.jpg`/`open-book.jpg` 进 `app/public/landing/`。push `1f66a06`，run 51574022789 success，线上 index-D7twMQNn.js；headless 复检：默认纸白、切整活/切回/记忆/手机 390 无溢出/无报错 |
