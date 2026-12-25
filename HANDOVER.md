@@ -1,18 +1,18 @@
 # Shorthand 交接文档
 
-> 最后更新：2026-12-25 11:12 (Asia/Shanghai)
-> 工作区：`E:\111_suji` · 分支 `main` · HEAD `9f00d8d` · 已推送 origin/main · 有未提交修正 · 未跟踪：`.memsearch/`
+> 最后更新：2026-12-25 11:17 (Asia/Shanghai)
+> 工作区：`E:\111_suji` · 分支 `main` · HEAD `8bf5b8a` · 已推送 origin/main · 未跟踪：`.memsearch/`
 > 长期项目进度：`docs/05-开发大纲与进度.md`（本地私有，gitignore）
 
 ## 状态板
 
 | 字段 | 值 |
 |---|---|
-| 状态 | 进行中 |
-| 当前任务 | 手机端整活卷视频不可见：已修复——`.hero-art` 在窄屏 grid 里 shrink-to-fit 塌缩（26px），980 断点补 `width:100%` 后 frame 恢复 329×248、视频正常播放 |
-| 下一步 | commit + push → deploy → 线上 390 复验 |
+| 状态 | 已完成 |
+| 当前任务 | 手机端整活卷视频不可见：已修复并部署（`8bf5b8a`，run 51715382666 success；线上 390 视口 frame 329×248、视频正常播放） |
+| 下一步 | 无；新窗口先读本文件，有新需求再开 |
 | 阻塞 | 无 |
-| 最后更新 | 2026-12-25 11:12 |
+| 最后更新 | 2026-12-25 11:17 |
 
 状态取值：空闲 / 进行中 / 待验证 / 已完成 / 阻塞。
 **任何进展先改这张表**（规则见 `AGENTS.md` 的「工作约定」）。改前先读当前值，保留别人写的行。
@@ -111,3 +111,4 @@ npm run build
   - 疑点：980px 断点里 `.frame{aspect-ratio:4/3}` 依赖宽度撑高，宽度 0 时高度为 0；`.hero-grid` 单列后 `.hero-art` 的宽度来源待查；
   - 明日计划：从 `.hero` → `.hero-grid` → `.hero-art` 逐级 getBoundingClientRect 定位塌缩源头，修复 CSS 后 typecheck/build + 390 视口复测（frame 应为 ~358×269px）→ 部署。相关文件：`app/src/pages/landing-fun/landing.css`（980px 断点）、`LandingFun.vue`；对照桌面正常布局在 126/159/160 行。检查脚本可复用 `%TEMP%\mob-frame-check.cjs`。
 - 2026-12-25 11:12 | 手机端视频修复完成。排查结论：视频文件、播放逻辑全正常（readyState=4、currentTime 在走）；塌缩根因是 980 断点单列 grid 下 `.hero-art` 神秘 shrink-to-fit 到 26px（grid item 拉伸失效，CDP matched styles 无 width 规则，强制 `style.width='100%'` 即恢复）→ 在 `landing.css` 980px 断点给 `.hero-art` 补 `width:100%`（398 行）。`vue-tsc` ✓ `build` ✓；390 视口复验：frame 329×248、视频 327×246 在播（time 3.8s）、scrollWidth 390 无横向溢出（mq-row 超宽是跑马灯被父级裁切的正常形态）、0 JS 错误。待 push 部署。
+- 2026-12-25 11:17 | push 成功 `8bf5b8a`；deploy-shorthand run 51715382666 success（build-android 51715382658 同步）；线上 390 视口终验：frame 329×248、视频播放中（time 3.8s）、scrollW 390、0 错误——手机端视频问题闭环。踩坑记录已入 `AGENTS.md`（grid item 拉伸失效 → 显式 width:100%；Vite preview 只绑 IPv6；mq-row 超宽属正常）。
