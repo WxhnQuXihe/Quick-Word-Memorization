@@ -29,6 +29,8 @@
 - 总览折线图圆点在宽屏变椭圆 → `<svg viewBox="0 0 760 150" preserveAspectRatio="none">` 被 `width:100%` 横向非等比拉伸 → viewBox 宽度用 ResizeObserver 跟随容器实际像素宽（1 单位 = 1px），不要用 `preserveAspectRatio="none"` 画圆/文字。
 - `<audio controls>` 原生控件在深色表格里发白且撑高行 → 用一个隐藏 `<audio>` 实例 + 自绘按钮/波形条（`Words.vue`），播放失败要 toast。
 - 线上个别 `audioUrl`（如 abandon）是失效的 404 旧记录，抽查音频时换几个词，别拿单个 404 当代理坏了。
+- 窄屏 grid item 神秘塌缩（如整活卷 `.hero-art` 26px 宽、视频框 3×2px）：视频/接口/JS 全正常时优先怀疑 grid item 拉伸失效 → 断点里显式补 `width:100%`（`style.width='100%'` 能恢复即证明）；逐级 `getBoundingClientRect` + CDP `getMatchedStylesForNode`（注意信封是 `result.root.nodeId`）定位。
+- headless 验证手机视口必须走 CDP `Emulation.setDeviceMetricsOverride`，并注意 Vite preview 只绑 IPv6（用 `localhost` 别用 `127.0.0.1`）；跑马灯 `.mq-row` 超宽是父级裁切的正常形态，不算溢出。
 
 ## Agent skills
 
